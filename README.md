@@ -5,7 +5,7 @@
 
 ## @pico-html/core
 
-
+A pico framework to manipulate reactive dom
 
 ## 📦 Installation
 

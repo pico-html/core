@@ -29,9 +29,16 @@ describe('generatePreCookedTemplateFromNode', () => {
     expect(((node as Element).firstChild as Text).data).toBe('hello');
   });
 
+  test('Generates a template for a comment node', () => {
+    const node: Node = generatePreCookedTemplateFromNode(document.createComment('flag'))(new Map());
+
+    expect(node).toBeInstanceOf(Comment);
+    expect((node as Comment).data).toBe('flag');
+  });
+
   test('Throws for an unsupported node type', () => {
-    expect(() => generatePreCookedTemplateFromNode(document.createComment('flag'))).toThrowError(
-      `Unsupported node type: ${Node.COMMENT_NODE}`,
+    expect(() => generatePreCookedTemplateFromNode(document.createDocumentFragment())).toThrowError(
+      `Unsupported node type: ${Node.DOCUMENT_FRAGMENT_NODE}`,
     );
   });
 });

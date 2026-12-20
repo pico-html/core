@@ -46,7 +46,7 @@ import {
  * @param parts The static parts of the template string.
  * @param values The values interleaved with the static parts.
  * @returns The generated node, ready to be inserted into the document.
- * @throws When the template string contains an unsupported node (e.g. a comment).
+ * @throws When the template string contains an unsupported node.
  */
 export const html: DOMTemplateFromTemplateStrings = generateDOMTemplateFromTemplateStrings(
   generateUnresolvedDOMTemplateFromHTML,

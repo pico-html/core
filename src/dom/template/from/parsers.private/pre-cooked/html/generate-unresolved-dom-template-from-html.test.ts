@@ -48,9 +48,10 @@ describe('generateUnresolvedDOMTemplateFromHTML', () => {
     expect(children[1]).toBeInstanceOf(HTMLElement);
   });
 
-  test('Throws for an unsupported node type like a comment', () => {
-    expect(() => generateUnresolvedDOMTemplateFromHTML('<!-- flag -->')).toThrowError(
-      `Unsupported node type: ${Node.COMMENT_NODE}`,
-    );
+  test('Generates a template for comments', () => {
+    const node: Node = generateUnresolvedDOMTemplateFromHTML('<!-- flag -->')(new Map());
+
+    expect(node).toBeInstanceOf(Comment);
+    expect((node as Comment).data).toBe(' flag ');
   });
 });

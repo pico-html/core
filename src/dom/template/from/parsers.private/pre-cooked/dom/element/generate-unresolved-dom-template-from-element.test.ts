@@ -75,12 +75,15 @@ describe('generateUnresolvedDOMTemplateFromElement', () => {
     expect((node as Element).textContent).toBe('helloworld');
   });
 
-  test('Throws for an unsupported child node type like a comment', () => {
+  test('Reproduces the comment children', () => {
     const div: HTMLDivElement = document.createElement('div');
     div.appendChild(document.createComment('flag'));
 
-    expect(() => generateUnresolvedDOMTemplateFromElement(div)).toThrowError(
-      `Unsupported node type: ${Node.COMMENT_NODE}`,
-    );
+    const node: Node = generateUnresolvedDOMTemplateFromElement(div)(new Map());
+
+    expect(node).toBeInstanceOf(HTMLDivElement);
+    expect((node as Element).childNodes.length).toBe(1);
+    expect((node as Element).childNodes[0]).toBeInstanceOf(Comment);
+    expect(((node as Element).childNodes[0] as Comment).data).toBe('flag');
   });
 });

@@ -56,4 +56,17 @@ describe('html', () => {
     expect((node as Element).children[0]).toBeInstanceOf(HTMLTableCellElement);
     expect((node as Element).children[0].textContent).toBe('A');
   });
+
+  test('Renders comments with reactive content', () => {
+    const content = signal('static');
+
+    const node: Node = html`<!-- ${content} -->`;
+
+    expect(node).toBeInstanceOf(Comment);
+    expect((node as Comment).data).toBe(' static ');
+
+    content.set('dynamic');
+
+    expect((node as Comment).data).toBe(' dynamic ');
+  });
 });

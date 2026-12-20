@@ -68,13 +68,13 @@ const label = text`Hello`; // a text node, or a document fragment for mixed cont
 
 The supported values, summarized — each of them is detailed below:
 
-| value                            | in text position          | in attribute position                                                                      |
-| -------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
-| primitive                        | stringified into the text | sets the attribute (`null`, `undefined` and `false` remove it, `true` sets it empty)       |
-| `Signal<primitive>`              | reactive text             | reactive attribute                                                                         |
-| `Node`                           | inserted as is            | —                                                                                          |
-| function in `on*` position       | —                         | added as event listener (`onclick=${fn}`)                                                  |
-| mixed content (`class="a ${x}"`) | —                         | primitives are stringified, signals stay reactive (`null`, `undefined` and booleans throw) |
+| value                            | in text position          | in attribute position                                                                             |
+| -------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| primitive                        | stringified into the text | sets the attribute (`null`, `undefined` and `false` remove it, `true` sets it empty)              |
+| `Signal<primitive>`              | reactive text             | reactive attribute                                                                                |
+| `Node`                           | inserted as is            | —                                                                                                 |
+| function in `on*` position       | —                         | added as event listener (`onclick=${fn}`)                                                         |
+| mixed content (`class="a ${x}"`) | —                         | primitives are stringified, signals stay reactive (direct `null`, `undefined` and booleans throw) |
 
 #### Node parts
 
@@ -139,7 +139,7 @@ const button = html`<button onclick=${(event: Event): void => console.log('click
 </button>`;
 ```
 
-**Mixed content** — static parts combined with values — keeps the primitives stringified and the signals reactive. `null`, `undefined` and booleans are not supported in this position (they throw): removing an attribute does not make sense when it has a static part.
+**Mixed content** — static parts combined with values — keeps the primitives stringified and the signals reactive. Direct `null`, `undefined` and boolean values are not supported in this position (they throw): removing an attribute does not make sense when it has a static part. Signals may hold them: their current value is stringified.
 
 ```ts
 const theme = signal('dark');
@@ -338,6 +338,20 @@ const element = html`<span style=${stlx({ color, display: 'block' }, 'font-weigh
 color.set('blue'); // style="color: blue; display: block; font-weight: bold"
 ```
 
+#### `onConnected`
+
+Invokes a callback each time a node is connected to a document (directly or indirectly), and invokes its returned undo function each time it is disconnected. The observation stops once the node is garbage collected:
+
+```ts
+import { onConnected } from '@pico-html/core';
+
+onConnected(element, (element: HTMLElement): void => {
+  element.setAttribute('data-ready', '');
+});
+```
+
+It backs the `style` reference hook: the styles are applied when the element joins the document, and removed when it leaves it.
+
 > [!NOTE]
 > The effects created while rendering a template are tied to the lifetime of their nodes: they stop on unmount (`bootstrap`'s undo), and the weak-based internals (`weakEffect`, `WeakCallback`, `WeakRefGroup`, exported for advanced use) let the whole template tree be garbage collected without manual cleanup.
 
@@ -383,7 +397,7 @@ const template = StyleTemplate.parse(`
 `);
 ```
 
-The `style` reference hook applies a template to an element: it sets the `[st-<uuid>]` attribute on it and injects the sheet into its container (document or shadow root). Composed with `html` through the `#ref` directive:
+The `style` reference hook applies a template to an element once it is connected to the document: it sets the `[st-<uuid>]` attribute on it and injects the sheet into its container (document or shadow root) — the applied styles are removed when the element is disconnected, and re-applied when it is re-connected. Composed with `html` through the `#ref` directive:
 
 ```ts
 import { html, style } from '@pico-html/core';
@@ -408,6 +422,7 @@ The framework manipulates the DOM through a thin virtual layer:
 - Virtual node state (`parentNode`, `firstChild`, siblings…) — kept per node and resolved through the fragments, so that inserts and removals always target the right native nodes.
 - The full node operations: `appendChild`, `insertBefore` (with a `move` option preserving stateful elements), `removeChild`, `replaceChild`, `append`, `prepend`, `replaceChildren`, `after`, `before`, `remove`, `replaceWith`…
 - `showFragments` — shows or hides every `Fragment` of a tree: a `Fragment` is visible when surrounded by its start and end flag comments.
+- `isConnected` — reactive connection state (directly or indirectly connected to a document), and `onConnected` — a callback invoked on each connection, backing the `style` hook.
 
 > [!CAUTION]
 > Always mutate nodes through these functions: the virtual state is maintained separately from the native DOM.

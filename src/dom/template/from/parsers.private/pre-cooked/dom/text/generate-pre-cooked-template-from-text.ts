@@ -10,8 +10,8 @@ import {
 } from '../../../../../template-string.private/extract/extract-static-and-dynamic-parts-of-template-string.ts';
 import type { DynamicTemplateStringPartIdToValueMap } from '../../../../../template-string.private/parts/dynamic-template-string-part/id/map/dynamic-template-string-part-id-to-value-map.ts';
 import { getDynamicTemplateStringPartValue } from '../../../../../template-string.private/parts/dynamic-template-string-part/id/map/operations/get/get-dynamic-template-string-part-value.ts';
-import { isPureDynamicTemplateStringPart } from '../../../../../template-string.private/parts/static-template-string-part/is/is-pure-dynamic-template-string-part.ts';
-import { isPureStaticTemplateStringPart } from '../../../../../template-string.private/parts/static-template-string-part/is/is-pure-static-template-string-part.ts';
+import { isPureDynamicTemplateStringPart } from '../../../../../template-string.private/parts/static-template-string-part/is-pure-dynamic-template-string-part/is-pure-dynamic-template-string-part.ts';
+import { isPureStaticTemplateStringPart } from '../../../../../template-string.private/parts/static-template-string-part/is-pure-static-template-string-part/is-pure-static-template-string-part.ts';
 import { throwUnsupportedTemplateValueType } from '../../../error/throw-unsupported-template-value-type.ts';
 import type { PreCookedTemplate } from '../../pre-cooked-template.ts';
 

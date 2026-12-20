@@ -9,7 +9,7 @@ import { Fragment } from '../../../../virtual/fragment/fragment.ts';
 import { appendChild } from '../../../../virtual/node/node/methods/append-child/append-child.ts';
 import { removeChildren } from '../../../../virtual/node/node/methods/remove-children/remove-children.ts';
 import type { DOMTemplate } from '../../dom-template.ts';
-import { isDOMTemplate } from '../../is-dom-template.ts';
+import { isDOMTemplate } from '../../is-dom-template/is-dom-template.ts';
 
 export type PicoSwitchCase<GValue> = readonly [...values: GValue[], template: DOMTemplate];
 

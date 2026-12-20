@@ -21,9 +21,9 @@ A pico framework to manipulate reactive dom.
 ## 📦 Installation
 
 ```shell
-yarn add @pico-html/core
+yarn add @pico-html/core @xstd/signal
 # or
-npm install @pico-html/core --save
+npm install @pico-html/core @xstd/signal --save
 ```
 
 The package ships ESM modules and TypeScript declarations. It has a single runtime dependency family: [`@xstd/signal`](https://www.npmjs.com/package/@xstd/signal) (and its small `@xstd/*` companions).

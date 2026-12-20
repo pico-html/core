@@ -33,7 +33,6 @@ export function resolveAsReferenceNode(
       }
     }
   } else {
-    console.assert(getParentNode(referenceNode) === parentNode);
     const nativeFirstChild: Node | null = resolveAsFirstChild(referenceNode);
     if (nativeFirstChild === null) {
       // the <referenceNode> does not contain any native Node, so we continue to search with the node after <referenceNode>.

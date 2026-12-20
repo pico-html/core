@@ -128,14 +128,12 @@ function replaceCSSStyleRuleHostSelector(
   rule: CSSStyleRule,
   hostSelector: string,
 ): readonly string[] {
-  console.assert(rule.cssText.startsWith(rule.selectorText));
-
   const newSelector: string = replaceCSSSelectorHostAndHostContextSelectors(
     rule.selectorText,
     hostSelector,
   );
 
-  return [`${newSelector}${rule.cssText.slice(rule.selectorText.length)}`];
+  return [`${newSelector} { ${rule.style.cssText} }`];
 }
 
 function replaceCSSMediaRuleHostSelector(

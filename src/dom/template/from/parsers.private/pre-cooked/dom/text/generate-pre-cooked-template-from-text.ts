@@ -15,6 +15,15 @@ import { isPureStaticTemplateStringPart } from '../../../../../template-string.p
 import { throwUnsupportedTemplateValueType } from '../../../error/throw-unsupported-template-value-type.ts';
 import type { PreCookedTemplate } from '../../pre-cooked-template.ts';
 
+/**
+ * Generates a template rendering the provided text content.
+ *
+ * On rendering, primitives are stringified into the text, nodes are inserted as is
+ * (mixed content generates a document fragment), and signals create reactive texts.
+ *
+ * @param input The text content to render.
+ * @returns The template rendering the text content.
+ */
 export function generatePreCookedTemplateFromText(input: string): PreCookedTemplate {
   const { staticParts, ids }: ExtractedStaticAndDynamicPartsOfTemplateString =
     extractStaticAndDynamicPartsOfTemplateString(input);

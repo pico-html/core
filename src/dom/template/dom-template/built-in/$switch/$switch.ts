@@ -11,10 +11,43 @@ import { removeChildren } from '../../../../virtual/node/node/methods/remove-chi
 import type { DOMTemplate } from '../../dom-template.ts';
 import { isDOMTemplate } from '../../is-dom-template/is-dom-template.ts';
 
+/**
+ * A switch case: one or more values (matched by strict identity) followed by the
+ * template rendered when one of them matches.
+ *
+ * @template GValue The type of the case values.
+ */
 export type PicoSwitchCase<GValue> = readonly [...values: GValue[], template: DOMTemplate];
 
 /**
- * Dynamically renders a DOM template based on the value of a signal and matching cases.
+ * Renders the template of the first case matching a reactive value.
+ *
+ * Each case associates one or more values with a template: the values are matched by
+ * strict identity against the current value. When no case matches, the default case
+ * template is rendered, or nothing when omitted. The rendered template is replaced on
+ * each value change: switching to a value without any matching case clears the
+ * previously rendered template.
+ *
+ * @example
+ * ```ts
+ * const route = signal('home');
+ *
+ * const container = $switch(
+ *   route,
+ *   [
+ *     ['home', (): Node => html`<div>Home</div>`],
+ *     ['about', (): Node => html`<div>About</div>`],
+ *   ],
+ *   (): Node => html`<div>Not found</div>`,
+ * );
+ *
+ * route.set('about'); // container now renders `<div>About</div>`
+ * ```
+ *
+ * @param value The reactive value matched against the cases.
+ * @param switchCases The cases, each associating values with a template.
+ * @param defaultCase The template rendered when no case matches.
+ * @returns The `Fragment` container rendering the template of the matching case.
  */
 export function $switch<GValue>(
   value: Signal<GValue>,

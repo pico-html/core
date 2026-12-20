@@ -17,6 +17,20 @@ import { isPureDynamicTemplateStringPart } from '../../../../template-string.pri
 import { isPureStaticTemplateStringPart } from '../../../../template-string.private/parts/static-template-string-part/is-pure-static-template-string-part/is-pure-static-template-string-part.ts';
 import type { PreCookedAttributeTemplate } from '../../pre-cooked-attribute-template.ts';
 
+/**
+ * Generates an attribute template applying the provided attribute to an element.
+ *
+ * The attribute value is rendered from its static content and its template values:
+ * primitives set the attribute (`null`, `undefined` and `false` remove it, `true` sets
+ * it empty), and signals update it reactively. Event listener attributes (`on...`)
+ * attach their function value as listener.
+ *
+ * @param attr The attribute to apply.
+ * @returns The attribute template applying the attribute to an element.
+ * @throws When the attribute is the `is` attribute (handled directly by the element
+ * template), an unknown directive attribute, or a directive or event listener attribute
+ * without a single template value.
+ */
 export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCookedAttributeTemplate {
   if (attr.name === 'is') {
     throw new Error('"is" attribute must be handled directly by the element.');

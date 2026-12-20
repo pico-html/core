@@ -4,8 +4,13 @@ import { DYNAMIC_TEMPLATE_STRING_PART_PLACEHOLDER_REGEXP } from '../parts/dynami
 import type { StaticTemplateStringPart } from '../parts/static-template-string-part/static-template-string-part.ts';
 import type { StaticTemplateStringParts } from '../parts/static-template-string-part/static-template-string-parts.ts';
 
+/**
+ * The static and dynamic parts extracted from a template string.
+ */
 export interface ExtractedStaticAndDynamicPartsOfTemplateString {
+  /** The static strings surrounding each dynamic part. */
   readonly staticParts: StaticTemplateStringParts;
+  /** The id of each dynamic part, in order of appearance. */
   readonly ids: DynamicTemplateStringPartIds;
 }
 

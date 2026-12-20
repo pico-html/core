@@ -10,7 +10,29 @@ import { removeChildren } from '../../../../virtual/node/node/methods/remove-chi
 import type { DOMTemplate } from '../../dom-template.ts';
 
 /**
- * Conditionally renders one of two possible templates based on a reactive boolean signal.
+ * Conditionally renders one of two templates based on a reactive condition.
+ *
+ * The returned fragment container renders `trueTemplate` while `condition` is true, and
+ * `falseTemplate` while it is false. When the corresponding template is not provided,
+ * nothing is rendered. The rendered content is replaced on each condition change.
+ *
+ * @example
+ * ```ts
+ * const visible = signal(true);
+ *
+ * const container = $if(
+ *   visible,
+ *   (): Node => html`<div>Visible</div>`,
+ *   (): Node => html`<div>Hidden</div>`,
+ * );
+ *
+ * visible.set(false); // container now renders `<div>Hidden</div>`
+ * ```
+ *
+ * @param condition The reactive condition selecting the rendered template.
+ * @param trueTemplate The template rendered while the condition is true.
+ * @param falseTemplate The template rendered while the condition is false.
+ * @returns The `Fragment` container rendering the template selected by the condition.
  */
 export function $if(
   condition: Signal<boolean>,

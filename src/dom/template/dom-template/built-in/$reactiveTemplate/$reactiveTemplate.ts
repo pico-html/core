@@ -9,6 +9,22 @@ import { appendChild } from '../../../../virtual/node/node/methods/append-child/
 import { removeChildren } from '../../../../virtual/node/node/methods/remove-children/remove-children.ts';
 import type { DOMTemplate } from '../../dom-template.ts';
 
+/**
+ * Renders the template currently held by a reactive signal, and replaces it when the
+ * signal changes.
+ *
+ * @example
+ * ```ts
+ * const view = signal<DOMTemplate>((): Node => html`<div>Loading</div>`);
+ *
+ * const container = $reactiveTemplate(view);
+ *
+ * view.set((): Node => html`<div>Loaded</div>`); // container now renders the new template
+ * ```
+ *
+ * @param reactiveTemplate The reactive signal holding the template to render.
+ * @returns The `Fragment` container rendering the current template.
+ */
 export function $reactiveTemplate(reactiveTemplate: Signal<DOMTemplate>): Fragment {
   const container: Fragment = createFragment(`reactive-template:${uid()}`);
 

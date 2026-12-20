@@ -5,6 +5,13 @@ import type { DynamicTemplateStringPartIdToValueMap } from '../../../../../../te
 import type { PreCookedTemplate } from '../../../pre-cooked-template.ts';
 import { generatePreCookedTemplateFromNode } from '../generate-pre-cooked-template-from-node.ts';
 
+/**
+ * Generates a template reproducing the children of the provided node, in order.
+ *
+ * @param node The node whose children are reproduced.
+ * @returns The template rendering the single reproduced child when there is only one,
+ * else a fragment containing all the reproduced children.
+ */
 export function generatePreCookedTemplateFromChildNodes(node: Node): PreCookedTemplate {
   const preCookedTemplates: PreCookedTemplate[] = [];
 

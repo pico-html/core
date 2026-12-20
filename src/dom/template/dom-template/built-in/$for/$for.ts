@@ -14,18 +14,38 @@ import { getNextSibling } from '../../../../virtual/node/node/properties/next-si
 import { getParentNode } from '../../../../virtual/node/node/properties/parent-node/parent-node.ts';
 import type { DOMTemplate } from '../../dom-template.ts';
 
+/**
+ * A template generating the node of a single loop item.
+ *
+ * @template GItem The type of the loop items.
+ */
 export type PicoForLoopTemplateFunction<GItem> = DOMTemplate<
   [item: GItem, ctx: PicoForLoopTemplateContext]
 >;
 
+/**
+ * The reactive context provided to each loop item template.
+ */
 export interface PicoForLoopTemplateContext {
+  /** A reactive signal of the item position in the rendered list. */
   readonly index: Signal<number>;
 }
 
+/**
+ * The options of {@link $for}.
+ *
+ * @template GItem The type of the loop items.
+ */
 export interface PicoForLoopOptions<GItem> {
+  /** Returns the tracking value of an item: items sharing the same tracked value keep their previous DOM. Defaults to tracking the item itself. */
   readonly track?: PicoForLoopTrackFunction<GItem>;
 }
 
+/**
+ * Returns the tracking value of a loop item.
+ *
+ * @template GItem The type of the loop items.
+ */
 export interface PicoForLoopTrackFunction<GItem> {
   (item: GItem): unknown;
 }
@@ -34,8 +54,51 @@ const DEFAULT_FOR_TRACK_FUNCTION: PicoForLoopTrackFunction<unknown> = (item: unk
   item;
 
 /**
- * Creates a dynamic DOM template that iterates over a signal of items and generates corresponding DOM structures
- * using a template function. The rendered output is updated reactively whenever the signal of items changes.
+ * Renders a template for each item of a reactive iterable.
+ *
+ * The rendered entries are tracked: items sharing the same tracked value (the item
+ * itself by default, or the value returned by the `track` option) keep their previous
+ * DOM and are reordered in place. The template is only invoked for new items, so the
+ * tracked value should identify an item across renders. The `index` provided to the
+ * template is reactive and updated on each reorder.
+ *
+ * The nodes of removed items are detached, and the effects created during their
+ * rendering are stopped.
+ *
+ * @example
+ * ```ts
+ * const items = signal(['a', 'b', 'c']);
+ *
+ * const container = $for(
+ *   items,
+ *   (item: string, { index }: PicoForLoopTemplateContext): Node =>
+ *     html`<li>${item} (position ${index})</li>`,
+ * );
+ *
+ * items.set(['c', 'a']); // reorders the entries and detaches 'b'
+ * ```
+ *
+ * @example
+ * Tracking items by id:
+ * ```ts
+ * interface User {
+ *   readonly id: number;
+ *   readonly name: string;
+ * }
+ *
+ * const users = signal<Iterable<User>>([{ id: 1, name: 'Ada' }]);
+ *
+ * const container = $for(
+ *   users,
+ *   (user: User): Node => html`<li>${user.name}</li>`,
+ *   { track: (user: User): unknown => user.id },
+ * );
+ * ```
+ *
+ * @param items The reactive iterable of items to render.
+ * @param template The template generating the node of each item.
+ * @param options The loop options.
+ * @returns The `Fragment` container rendering one entry per item.
  */
 export function $for<GItem>(
   items: Signal<Iterable<GItem>>,

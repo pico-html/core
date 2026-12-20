@@ -71,7 +71,10 @@ export function $switch<GValue>(
             removeChildren(container);
           }
 
-          appendChild(container, nextTemplate!());
+          if (nextTemplate !== undefined) {
+            appendChild(container, nextTemplate());
+          }
+
           currentTemplate = nextTemplate;
         }
       });

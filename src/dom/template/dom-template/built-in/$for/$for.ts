@@ -54,6 +54,27 @@ export function $for<GItem>(
   let currentMappedEntries: Map<unknown, ForLoopEntry[]> = new Map();
   let cleanupScheduled: boolean = false;
 
+  // /!\ the cleanup is defined in this scope, and not inside the effect callback below:
+  // the effect callback context would otherwise retain the container (captured by its
+  // inner closures), breaking the weak pattern (the container would never be collected).
+  const cleanup = (): void => {
+    cleanupScheduled = true;
+
+    queueMicrotask((): void => {
+      if (cleanupScheduled) {
+        cleanupScheduled = false;
+
+        for (const currentIterationEntries of currentMappedEntries.values()) {
+          for (const entry of currentIterationEntries) {
+            entry.cleanup();
+          }
+        }
+
+        currentMappedEntries.clear();
+      }
+    });
+  };
+
   weakEffect((container: Fragment): UndoFunction => {
     const _items: Iterable<GItem> = items();
 
@@ -126,7 +147,7 @@ export function $for<GItem>(
       for (const currentIterationEntries of currentMappedEntries.values()) {
         for (const entry of currentIterationEntries) {
           entry.cleanup();
-          const node: Node | undefined = (entry.node as WeakRef<Node>).deref();
+          const node: Node | undefined = entry.node.deref();
           if (node !== undefined && getParentNode(node) !== null) {
             removeChild(getParentNode(node)!, node);
           }
@@ -153,23 +174,7 @@ export function $for<GItem>(
       currentMappedEntries = nextMappedEntries;
     });
 
-    return (): void => {
-      cleanupScheduled = true;
-
-      queueMicrotask((): void => {
-        if (cleanupScheduled) {
-          cleanupScheduled = false;
-
-          for (const currentIterationEntries of currentMappedEntries.values()) {
-            for (const entry of currentIterationEntries) {
-              entry.cleanup();
-            }
-          }
-
-          currentMappedEntries.clear();
-        }
-      });
-    };
+    return cleanup;
   }, container);
 
   return container;

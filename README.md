@@ -473,24 +473,24 @@ class TodoList extends HTMLElement {
     appendChild(shadowRoot, this.#render());
   }
 
-  readonly #addTodo = (): void => {
+  #addTodo(): void {
     const label: string = this.#draft().trim();
 
     if (label !== '') {
       this.#todos.set([...this.#todos(), { id: this.#nextId++, label, done: false }]);
       this.#draft.set('');
     }
-  };
+  }
 
-  readonly #toggleTodo = (todo: Todo): void => {
+  #toggleTodo(todo: Todo): void {
     this.#todos.set(
       this.#todos().map((other) => (other === todo ? { ...other, done: !other.done } : other)),
     );
-  };
+  }
 
-  readonly #removeTodo = (todo: Todo): void => {
+  #removeTodo(todo: Todo): void {
     this.#todos.set(this.#todos().filter((other) => other !== todo));
-  };
+  }
 
   #render(): Node {
     return html`

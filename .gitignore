@@ -166,6 +166,9 @@ dist
 # vitest output artifacts (json reports)
 .vitest/
 
+# bundle size benchmarks output
+benchmarks/.out/
+
 # agent
 docs/superpowers/
 .superpowers/

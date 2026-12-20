@@ -550,6 +550,112 @@ It puts together most of the framework:
 - `$if` and `$for` for the control flow (see [Built-in reactive templates](#built-in-reactive-templates)),
 - `attachShadow` and the virtual `appendChild` to render into a shadow root (see [Virtual DOM layer](#-virtual-dom-layer)).
 
+## ⏱️ Benchmarks
+
+The framework is benchmarked two ways:
+
+- **Runtime** — the high-level API is benchmarked with [`vitest bench`](https://vitest.dev/guide/benchmarking) (powered by [Tinybench](https://github.com/tinylibs/tinybench)): each `*.bench.ts` file sits next to the code it covers, and native `happy-dom` baselines provide the raw DOM cost of the same operations. Run them with:
+
+```shell
+yarn fb:bench
+```
+
+`vitest bench` does not print a results table: use the JSON reporter to collect the numbers:
+
+```shell
+yarn vitest bench --reporter=json --outputFile=bench.json
+```
+
+> [!NOTE]
+> The runtime benchmarks run on the sources under `happy-dom` (Node 26). Absolute values depend on the machine and include Vite's module-runner overhead: read them as relative indicators, not as browser numbers. The values below are the best-conditioned observation of several runs, rounded. The `#ref` and `#props` directive benchmarks are skipped: `happy-dom` strips the `#` prefix of directive attribute names while parsing.
+
+- **Bundle size** — the [Examples](#-examples) code is bundled like a real production application and measured (see [Bundle size](#bundle-size)). Run it with:
+
+```shell
+yarn bench:bundle-size
+```
+
+### Results
+
+Measured on December 20, 2026 (Node v26.13.0, `happy-dom`):
+
+| area                | benchmark                                            |   ops/s |    mean |
+| ------------------- | ---------------------------------------------------- | ------: | ------: |
+| `html`              | static template                                      |  27.1 k |   55 µs |
+| `html`              | primitives in text and attribute positions           |  61.3 k |   25 µs |
+| `html`              | event listener                                       |  78.7 k |   20 µs |
+| `html`              | nested templates                                     |  46.5 k |   32 µs |
+| `html`              | signal in text position                              |  27.7 k |   44 µs |
+| `html`              | signal in attribute position                         | 110.6 k |   13 µs |
+| `html`              | signal in mixed content attribute                    | 123.7 k |   13 µs |
+| `html`              | new template string (parsed on each iteration)       |  30.0 k |   41 µs |
+| `html`              | signal.set on a reactive text                        |   2.4 M | 0.43 µs |
+| `html`              | signal.set on a reactive attribute                   | 510.1 k |  2.1 µs |
+| `html`              | signal.set on a mixed content attribute              | 472.4 k |  2.2 µs |
+| `svg`               | static template                                      |  24.4 k |   61 µs |
+| `svg`               | signal in text position                              |  26.6 k |   51 µs |
+| `svg`               | signal.set on a reactive text                        |   2.5 M | 0.41 µs |
+| `text`              | static template                                      | 491.2 k |  2.6 µs |
+| `text`              | primitive values                                     | 380.3 k |  3.3 µs |
+| `text`              | signal in text position                              |  57.3 k |   26 µs |
+| `text`              | signal.set on a reactive text                        |   3.1 M | 0.33 µs |
+| `bootstrap`         | mount and unmount a static template                  |    14 k |   99 µs |
+| `bootstrap`         | mount and unmount a template with a reactive binding |  15.4 k |   77 µs |
+| `$if`               | create, mount and unmount                            |  23.3 k |   56 µs |
+| `$if`               | toggle the condition                                 |  48.5 k |   27 µs |
+| `$switch`           | create, mount and unmount                            |  21.4 k |   60 µs |
+| `$switch`           | switch to another case                               |  45.8 k |   29 µs |
+| `$switch`           | set the current case (no re-render)                  |  26.7 M | 0.04 µs |
+| `$reactiveTemplate` | create, mount and unmount                            |  23.7 k |   56 µs |
+| `$reactiveTemplate` | swap the rendered template                           |  47.7 k |   27 µs |
+| `$for`              | create, mount and unmount 100 items                  |     321 |  3.7 ms |
+| `$for`              | create, mount and unmount 1000 items                 |      31 | 32.7 ms |
+| `$for`              | reorder 100 items (recycled)                         |     946 |  1.1 ms |
+| `$for`              | replace 100 items (detached and created)             |     349 |  3.3 ms |
+| `clsx`              | create                                               |   6.9 M | 0.15 µs |
+| `clsx`              | recompute on signal.set                              | 506.1 k |  2.0 µs |
+| `stlx`              | create                                               |   6.6 M | 0.16 µs |
+| `stlx`              | recompute on signal.set                              | 501.5 k |  2.1 µs |
+| `booleanAttribute`  | create                                               |   4.8 M | 0.22 µs |
+| `booleanAttribute`  | recompute on signal.set                              | 510.6 k |  2.0 µs |
+| `StyleTemplate`     | parse a new style template                           |   9.7 k |  114 µs |
+| `StyleTemplate`     | mount and unmount a styled element                   |  24.1 k |   50 µs |
+
+`ops/s` is the mean throughput and `mean` the mean latency per operation: reactive updates stay in the microsecond range, template strings parse once then render from the cache, and `$for` reorders a 100-item list without recreating its entries.
+
+### Comparison with the native DOM
+
+The `html`, `text` and `bootstrap` benchmark files include native `happy-dom` baselines (first group of each file) measuring the raw DOM cost of the same operations:
+
+| operation                     | native happy-dom                        | @pico-html/core                               | overhead |
+| ----------------------------- | --------------------------------------- | --------------------------------------------- | -------: |
+| write a text node             | `Text.data` — 0.16 µs                   | `signal.set` on a reactive text — 0.43 µs     |     ×2.7 |
+| set an attribute              | `setAttribute` — 1.5 µs                 | `signal.set` on a reactive attribute — 2.1 µs |     ×1.4 |
+| create a 3-element tree       | `createElement` + `append` — 8.3 µs     | `html` static template render — 55 µs         |     ×6.6 |
+| insert and remove a node      | `appendChild` + `removeChild` — 0.77 µs | `bootstrap` mount and unmount¹ — 99 µs        |          |
+| (alternative) create the tree | `cloneNode` of a prebuilt tree — 6.3 µs | —                                             |          |
+
+¹ `bootstrap` includes the full template render itself (55 µs) on top of the insertion.
+
+Reactive updates stay within 1.5-3× of the raw DOM operation they wrap. Rendering a template costs ~7× the manual construction of the same tree because every node is rebuilt through the virtual layer on each invocation — cloning a prebuilt tree (6.3 µs) is cheaper still, which makes a static-subtree cloning fast path the main known optimization lever (see [#1](https://github.com/pico-html/core/issues/1)).
+
+### Bundle size
+
+The [Examples](#-examples) code (a todo list custom element) is bundled like a real production application: vite, production mode, oxc minification, tree-shaking. The library is rebuilt from the sources (`yarn fb:build`) before each run, and the example resolves `@pico-html/core` from the built `dist` (the published artifact). The machine-readable output is available with `--json`:
+
+```shell
+yarn bench:bundle-size       # append --json for machine-readable output
+```
+
+Measured on December 20, 2026 (Node v26.13.0, vite v8.4.4, target `baseline-widely-available`):
+
+| variant                    |    raw |   gzip | brotli |
+| -------------------------- | -----: | -----: | -----: |
+| todo-list (README example) |  20 kB | 7.3 kB | 6.4 kB |
+| signal only (floor)        | 6.0 kB | 2.2 kB | 2.0 kB |
+
+The example pulls in 73 of the 119 published modules: tree-shaking drops the unused features (`store`, `svg`, `text`, `$switch`, `bootstrap`…), and the todo example costs ~14 kB min+gzip on top of the `@xstd/signal` floor.
+
 ## 📜 Documentation
 
 Every public export is documented in its source file with a complete JSDoc (behaviour, `@example`, `@throws`). The TypeScript declarations published with the package carry this documentation into the editor.

@@ -19,6 +19,7 @@
     "fb:test": "vitest run",
     "fb:test:coverage": "vitest run --coverage",
     "fb:bench": "vitest bench",
+    "bench:bundle-size": "node benchmarks/bundle-size.js",
     "=== FB: CODE QUALITY ===": "",
     "fb:format": "yarn fb:format:fix",
     "fb:format:check": "prettier --check --ignore-unknown --config .prettierrc \"./**/*.{js,jsx,ts,tsx,html,css,scss,json,md}\"",

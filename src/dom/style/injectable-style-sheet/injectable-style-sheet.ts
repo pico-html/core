@@ -66,15 +66,10 @@ export class InjectableStyleSheet {
    * Removes this stylesheet from the specified container or decrements its reference count.
    *
    * @param {DocumentOrShadowRoot} container - The document or shadow root where the stylesheet is removed.
-   * @throws {Error} When the stylesheet is not injected in this container, or when the injected
-   *  stylesheet is missing from the adopted stylesheets of this container.
+   * @throws {Error} When the injected stylesheet is missing from the adopted stylesheets of this container.
    */
   #remove(container: DocumentOrShadowRoot): void {
-    const count: number | undefined = this.#injected.get(container);
-
-    if (count === undefined) {
-      throw new Error('The stylesheet is not injected in this container');
-    }
+    const count: number = this.#injected.get(container)!;
 
     if (count === 1) {
       this.#injected.delete(container);

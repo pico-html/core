@@ -296,7 +296,7 @@ bootstrap((): Node => html`<div class="banner">Welcome</div>`, {
 
 Small reactive utilities built on top of signals:
 
-#### `booleanAttribute`
+### `booleanAttribute`
 
 Maps a boolean signal to its HTML boolean attribute value — `'true'` or `'false'`:
 
@@ -308,7 +308,7 @@ const element = html`<button aria-expanded=${booleanAttribute(expanded)}>Menu</b
 expanded.set(true); // the attribute becomes aria-expanded="true"
 ```
 
-#### `clsx`
+### `clsx`
 
 Joins class names into a single reactive class name string: static entries are included when their boolean value is `true`, signal entries while their current value is `true`, and the `remaining` class names are appended as-is:
 
@@ -323,7 +323,7 @@ const element = html`<button class=${clsx({ 'is-active': isActive, 'is-large': f
 isActive.set(false); // class="button"
 ```
 
-#### `stlx`
+### `stlx`
 
 Joins style declarations into a single reactive inline style string: static entries use their string value, signal entries their current value, and the `remaining` declarations are appended as-is:
 
@@ -338,7 +338,7 @@ const element = html`<span style=${stlx({ color, display: 'block' }, 'font-weigh
 color.set('blue'); // style="color: blue; display: block; font-weight: bold"
 ```
 
-#### `onConnected`
+### `onConnected`
 
 Invokes a callback each time a node is connected to a document (directly or indirectly), and invokes its returned undo function each time it is disconnected. The observation stops once the node is garbage collected:
 

@@ -38,9 +38,11 @@ import { signal } from '@xstd/signal';
 
 const count = signal(0);
 
-const unmount = bootstrap(html`
-  <button onclick=${(): void => count.set(count() + 1)}>Clicked ${count} times</button>
-`);
+const unmount = bootstrap(
+  (): Node => html`
+    <button onclick=${(): void => count.set(count() + 1)}>Clicked ${count} times</button>
+  `,
+);
 
 // later, to unmount and stop every effect created by the rendering:
 unmount();
@@ -272,7 +274,7 @@ const container = html`
 
 ```ts
 // typical application entry point:
-const unmount = bootstrap(html`<main><h1>Hello</h1></main>`, {
+const unmount = bootstrap((): Node => html`<main><h1>Hello</h1></main>`, {
   parentNode: document.querySelector('#app')!,
 });
 
@@ -284,7 +286,7 @@ unmount();
 // or inserted before an existing node:
 const firstChild: Node = container.firstChild!;
 
-bootstrap(html`<div class="banner">Welcome</div>`, {
+bootstrap((): Node => html`<div class="banner">Welcome</div>`, {
   parentNode: container,
   referenceNode: firstChild,
 });

@@ -26,10 +26,9 @@ export interface BootstrapOptions {
  *
  * @example
  * ```ts
- * const unmount = bootstrap(
- *   html`<main><h1>Hello</h1></main>`,
- *   { parentNode: document.querySelector('#app')! },
- * );
+ * const unmount = bootstrap((): Node => html`<main><h1>Hello</h1></main>`, {
+ *   parentNode: document.querySelector('#app')!,
+ * });
  *
  * // later, to unmount the application:
  * unmount();
@@ -40,7 +39,7 @@ export interface BootstrapOptions {
  * ```ts
  * const firstChild: Node = container.firstChild!;
  *
- * const unmount = bootstrap(html`<div class="banner">Welcome</div>`, {
+ * const unmount = bootstrap((): Node => html`<div class="banner">Welcome</div>`, {
  *   parentNode: container,
  *   referenceNode: firstChild,
  * });

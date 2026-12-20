@@ -1,6 +1,6 @@
 import type { UndoFunction } from '@xstd/undo-function';
-import { isDocumentNode } from '../node-types/base/document/is-document-node.ts';
-import { isShadowRoot } from '../node-types/extented/shadow-root/is-shadow-root.ts';
+import { uid } from '../../libs/uid/uid.ts';
+import { InjectableStyleSheet } from './injectable-style-sheet.ts';
 import { styleSheet } from './style-sheet.ts';
 
 export interface StyleTemplateParseOptions {
@@ -24,11 +24,7 @@ export class StyleTemplate {
    */
   static parse(
     input: string,
-    {
-      attributeName = `st-${Math.floor(Math.random() * 0x1_0000_0000)
-        .toString(16)
-        .padStart(8, '0')}-${Date.now().toString(16).padStart(12, '0')}`,
-    }: StyleTemplateParseOptions = {},
+    { attributeName = `st-${uid()}` }: StyleTemplateParseOptions = {},
   ): StyleTemplate {
     const sheet: CSSStyleSheet = styleSheet(input);
     sheet.replaceSync(replaceCSSStyleSheetHostSelector(sheet, `[${attributeName}]`).join('\n'));
@@ -37,8 +33,7 @@ export class StyleTemplate {
   }
 
   readonly #attributeName: string;
-  readonly #sheet: CSSStyleSheet;
-  readonly #injected: WeakMap<DocumentOrShadowRoot, number>;
+  readonly #injectableStyleSheet: InjectableStyleSheet;
 
   /**
    * Creates an instance of the class.
@@ -48,8 +43,7 @@ export class StyleTemplate {
    */
   constructor(attributeName: string, sheet: CSSStyleSheet) {
     this.#attributeName = attributeName;
-    this.#sheet = sheet;
-    this.#injected = new WeakMap();
+    this.#injectableStyleSheet = new InjectableStyleSheet(sheet);
   }
 
   get attributeName(): string {
@@ -61,63 +55,6 @@ export class StyleTemplate {
   }
 
   /**
-   * Injects the specified stylesheet into the given container.
-   * If the container has already been injected with the stylesheet, it increments the injection count.
-   *
-   * @param {DocumentOrShadowRoot} container The document or shadow root into which the stylesheet will be injected.
-   */
-  #inject(container: DocumentOrShadowRoot): void {
-    const count: number | undefined = this.#injected.get(container);
-
-    if (count === undefined) {
-      this.#injected.set(container, 1);
-      container.adoptedStyleSheets.push(this.#sheet);
-    } else {
-      this.#injected.set(container, count + 1);
-    }
-  }
-
-  /**
-   * Removes a stylesheet from the specified container or decrements its reference count.
-   *
-   * @param {DocumentOrShadowRoot} container The document or shadow root where the stylesheet is injected.
-   */
-  #remove(container: DocumentOrShadowRoot): void {
-    const count: number | undefined = this.#injected.get(container);
-    console.assert(count !== undefined);
-
-    if (count === 1) {
-      this.#injected.delete(container);
-      const index: number = container.adoptedStyleSheets.indexOf(this.#sheet);
-      console.assert(index !== -1);
-      container.adoptedStyleSheets.splice(index, 1);
-    } else {
-      this.#injected.set(container, count! - 1);
-    }
-  }
-
-  /**
-   * Retrieves the container for a given node. The container can be a Document or a ShadowRoot.
-   *
-   * @param {Node} node The starting node from which to find the container.
-   * @returns {DocumentOrShadowRoot} The document or shadow root containing the node.
-   * @throws {Error} If no container is found.
-   */
-  #getContainer(node: Node): DocumentOrShadowRoot {
-    let container: Node | null = node;
-
-    while (container !== null) {
-      if (isDocumentNode(container) || isShadowRoot(container)) {
-        return container;
-      } else {
-        container = container.parentNode;
-      }
-    }
-
-    throw new Error('Could not find container');
-  }
-
-  /**
    * Applies this style template to the specified DOM element by adding an attribute, injecting styles,
    * and setting up an undo function to remove the applied styles.
    *
@@ -126,28 +63,13 @@ export class StyleTemplate {
    *  from the DOM element and its container. Call this function when the Node becomes disconnected from the DOM.
    */
   applyTo(node: Element): UndoFunction {
-    if (node.hasAttribute(this.#attributeName)) {
-      throw new Error(`StyleTemplate [${this.#attributeName}] already applied.`);
-    }
-
-    const container: DocumentOrShadowRoot = this.#getContainer(node);
-
+    const undo: UndoFunction = this.#injectableStyleSheet.injectFrom(node);
     node.setAttribute(this.#attributeName, '');
-    this.#inject(container);
-
-    let removed: boolean = false;
-
-    return (): void => {
-      if (!removed) {
-        removed = true;
-        node.removeAttribute(this.#attributeName);
-        this.#remove(container);
-      }
-    };
+    return undo;
   }
 }
 
-/*---*/
+/* INTERNAL */
 
 function replaceCSSStyleSheetHostSelector(
   sheet: CSSStyleSheet,
@@ -264,7 +186,7 @@ function replaceCSSSelectorHostSelector(selector: string, hostSelector: string):
       const selectorBefore: string = selector.slice(position, index);
       let selectorHostSelf: string;
 
-      position = index + 5 /*':host'.length */;
+      position = index + 5; /*':host'.length */
 
       if (selector.startsWith('(', position)) {
         const i: number = extractParenthesisContent(selector, position);
@@ -298,7 +220,7 @@ function replaceCSSSelectorHostContextSelector(selector: string, hostSelector: s
       const selectorBefore: string = selector.slice(position, index);
       let selectorGenericCSSStyleRule: string;
 
-      position = index + 13 /*':host-context'.length*/;
+      position = index + 13; /*':host-context'.length*/
 
       if (selector.startsWith('(', position)) {
         const i: number = extractParenthesisContent(selector, position);

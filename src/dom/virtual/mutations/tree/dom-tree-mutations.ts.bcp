@@ -1,0 +1,24 @@
+import { EventDispatcher } from '@xstd/event-emitter';
+import type { UndoFunction } from '@xstd/undo-function';
+
+export interface DOMTreeMutationListener {
+  (): void;
+}
+
+const DOMTreeMutationDispatcher = new EventDispatcher<void>();
+
+let notifyDOMTreeMutationScheduled: boolean = false;
+
+export function notifyDOMTreeMutation(): void {
+  if (!notifyDOMTreeMutationScheduled) {
+    notifyDOMTreeMutationScheduled = true;
+    queueMicrotask((): void => {
+      notifyDOMTreeMutationScheduled = false;
+      DOMTreeMutationDispatcher.dispatch();
+    });
+  }
+}
+
+export function observeDOMTreeMutation(listener: DOMTreeMutationListener): UndoFunction {
+  return DOMTreeMutationDispatcher.emitter.listen(listener);
+}

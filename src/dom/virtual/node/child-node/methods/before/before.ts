@@ -1,0 +1,28 @@
+import { batchUntracked } from '../../../../../../libs/signal/batch-untracked/batch-untracked.private.ts';
+import { insertBefore } from '../../../node/methods/insert-before/insert-before.ts';
+import { getParentNode } from '../../../node/properties/parent-node/parent-node.ts';
+
+/**
+ * Inserts `nodes` just before `node`.
+ */
+export function before(node: ChildNode, nodes: readonly (Node | string)[]): void {
+  return batchUntracked<void>((): void => {
+    const parentNode: Node | null = getParentNode(node);
+
+    if (parentNode === null) {
+      throw new Error(
+        "<node> does not have a parent; therefore, it's not possible to insert <nodes> before it.",
+      );
+    }
+
+    for (let i: number = 0; i < nodes.length; i++) {
+      const nodeToInsert: Node | string = nodes[i];
+
+      insertBefore(
+        parentNode,
+        typeof nodeToInsert === 'string' ? new Text(nodeToInsert) : nodeToInsert,
+        node,
+      );
+    }
+  });
+}

@@ -1,0 +1,182 @@
+import { EventDispatcher } from '@xstd/event-emitter';
+import type { UndoFunction } from '@xstd/undo-function';
+
+export interface AttributeChange {
+  readonly element: Element;
+  readonly name: string;
+  readonly oldValue: string | null;
+  readonly newValue: string | null;
+}
+
+export interface AttributeChangeListener {
+  (change: AttributeChange): void;
+}
+
+interface AttributeDispatcherEntry {
+  readonly dispatcher: EventDispatcher<string | null>;
+  oldValue: string | null;
+}
+
+const elementAttributeDispatchers: WeakMap<
+  Element,
+  Map<string, AttributeDispatcherEntry>
+> = new Map();
+
+export function notifyElementAttributeChange(
+  element: Element,
+  name: string,
+  newValue: string | null,
+): void {
+  // TODO batch
+  elementAttributeDispatchers.get(element)?.get(name)?.dispatcher.dispatch(newValue);
+}
+
+export function observeElementAttributeChange(
+  element: Element,
+  name: string,
+  listener: AttributeChangeListener,
+): UndoFunction {
+  const elementRef: WeakRef<Element> = new WeakRef<Element>(element);
+
+  const attributeNameToEventDispatcherMap: Map<string, AttributeDispatcherEntry> =
+    elementAttributeDispatchers.getOrInsertComputed(
+      element,
+      (): Map<string, AttributeDispatcherEntry> => new Map(),
+    );
+
+  const entry: AttributeDispatcherEntry = attributeNameToEventDispatcherMap.getOrInsertComputed(
+    name,
+    (): AttributeDispatcherEntry => ({
+      dispatcher: new EventDispatcher(),
+      oldValue: element.getAttribute(name),
+    }),
+  );
+
+  const stopListener: UndoFunction = entry.dispatcher.emitter.listen(
+    (newValue: string | null): void => {
+      const element: Element | undefined = elementRef.deref();
+
+      if (element === undefined) {
+        stopListener();
+      } else {
+        if (entry.oldValue !== newValue) {
+          const oldValue: string | null = entry.oldValue;
+          entry.oldValue = newValue;
+          listener({
+            element,
+            name,
+            oldValue,
+            newValue,
+          });
+        }
+      }
+    },
+  );
+
+  let stopped: boolean = false;
+
+  return (): void => {
+    if (!stopped) {
+      stopped = true;
+
+      stopListener();
+
+      if (entry.dispatcher.emitter.count === 0) {
+        attributeNameToEventDispatcherMap.delete(name);
+
+        if (attributeNameToEventDispatcherMap.size === 0) {
+          const element: Element | undefined = elementRef.deref();
+
+          if (element !== undefined) {
+            elementAttributeDispatchers.delete(element);
+          }
+        }
+      }
+    }
+  };
+}
+
+const attributeDispatchers: Map<string, AttributeDispatcherEntry> = new Map();
+
+/*-----------*/
+
+// TODO continue here
+export function observeAttributeChange(
+  name: string,
+  listener: AttributeChangeListener,
+): UndoFunction {
+  const entry: AttributeDispatcherEntry = attributeDispatchers.getOrInsertComputed(
+    name,
+    (): AttributeDispatcherEntry => ({
+      dispatcher: new EventDispatcher(),
+      oldValue: element.getAttribute(name),
+    }),
+  );
+
+  const stopListener: UndoFunction = entry.dispatcher.emitter.listen(
+    (newValue: string | null): void => {
+      const element: Element | undefined = elementRef.deref();
+
+      if (element === undefined) {
+        stopListener();
+      } else {
+        if (entry.oldValue !== newValue) {
+          const oldValue: string | null = entry.oldValue;
+          entry.oldValue = newValue;
+          listener({
+            element,
+            name,
+            oldValue,
+            newValue,
+          });
+        }
+      }
+    },
+  );
+
+  let stopped: boolean = false;
+
+  return (): void => {
+    if (!stopped) {
+      stopped = true;
+
+      stopListener();
+
+      if (entry.dispatcher.emitter.count === 0) {
+        attributeNameToEventDispatcherMap.delete(name);
+
+        if (attributeNameToEventDispatcherMap.size === 0) {
+          const element: Element | undefined = elementRef.deref();
+
+          if (element !== undefined) {
+            elementAttributeDispatchers.delete(element);
+          }
+        }
+      }
+    }
+  };
+}
+
+/*--------------*/
+
+/* SHARED */
+
+// let batchDepth: number = 0;
+// let pendingDOMTreeMutation: boolean = false;
+//
+// export interface RunBatchDOMMutation<GReturn> {
+//   (): GReturn;
+// }
+//
+// export function batchDOMMutation<GReturn>(fn: RunBatchDOMMutation<GReturn>): GReturn {
+//   ++batchDepth;
+//   try {
+//     return fn();
+//   } finally {
+//     if (!--batchDepth) {
+//       if (pendingDOMTreeMutation) {
+//
+//       }
+//     }
+//   }
+// }

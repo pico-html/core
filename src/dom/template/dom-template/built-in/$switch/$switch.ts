@@ -1,73 +1,82 @@
-import { batch, effect, type Signal, untracked } from '@xstd/signal';
-import {
-  type CapturedInjectionContext,
-  InjectionContext,
-} from '../../../../../injection-context/injection-context.ts';
-import { uid } from '../../../../../misc/uid.ts';
-import { DOMMutations } from '../../../../dom-mutations/dom-mutations.ts';
-import { VirtualContainer } from '../../../../virtual-container/virtual-container.ts';
-import { type DOMTemplate, domTemplate } from '../../dom-template.ts';
+import { effectScope, type Signal } from '@xstd/signal';
+import type { UndoFunction } from '@xstd/undo-function';
+import { batchUntracked } from '../../../../../libs/signal/batch-untracked/batch-untracked.private.ts';
+import { uid } from '../../../../../libs/uid/uid.ts';
+import { weakEffect } from '../../../../../libs/weak/weak-effect.ts';
+import { createFragment } from '../../../../virtual/fragment/create-fragment.ts';
+
+import { Fragment } from '../../../../virtual/fragment/fragment.ts';
+import { appendChild } from '../../../../virtual/node/node/methods/append-child/append-child.ts';
+import { removeChildren } from '../../../../virtual/node/node/methods/remove-children/remove-children.ts';
+import type { DOMTemplate } from '../../dom-template.ts';
+import { isDOMTemplate } from '../../is-dom-template.ts';
 
 export type PicoSwitchCase<GValue> = readonly [...values: GValue[], template: DOMTemplate];
 
 /**
  * Dynamically renders a DOM template based on the value of a signal and matching cases.
- *
- * @param {Signal<GValue>} value A reactive signal whose value determines which case to match.
- * @param {Iterable<PicoSwitchCase<GValue>>} cases An iterable collection of cases where each case is an array consisting of values to match and the associated DOM template.
- * @param {DOMTemplate} [defaultCase] An optional default DOM template to render when no cases match.
- * @returns {DOMTemplate} A DOM template that switches dynamically based on the provided value and matching cases.
  */
 export function $switch<GValue>(
   value: Signal<GValue>,
-  cases: Iterable<PicoSwitchCase<GValue>>,
+  switchCases: Iterable<PicoSwitchCase<GValue>>,
   defaultCase?: DOMTemplate,
-): DOMTemplate {
-  return domTemplate((parentNode: Node, referenceNode: Node | null): void => {
-    const context: CapturedInjectionContext = InjectionContext.capture();
+): Fragment {
+  const container: Fragment = createFragment(`switch:${uid()}`);
 
-    const container: VirtualContainer = new VirtualContainer(`switch:${uid()}`);
-    parentNode.insertBefore(container, referenceNode);
+  const _switchCases: readonly PicoSwitchCase<GValue>[] = Array.from(
+    switchCases,
+    (switchCase: PicoSwitchCase<GValue>, index: number): PicoSwitchCase<GValue> => {
+      if (switchCase.length < 2) {
+        throw new Error(
+          `Expected at least one value and one DOMTemplate into switch case #${index}.`,
+        );
+      } else {
+        const last: DOMTemplate | GValue = switchCase[switchCase.length - 1];
 
-    let currentTemplate: DOMTemplate | undefined;
+        if (!isDOMTemplate(last)) {
+          throw new TypeError('Expected DOMTemplate as last item of PicoSwitchCase entry.');
+        }
 
-    effect((): void => {
-      const _value: GValue = value();
+        return [...switchCase.slice(0, -1), last] as PicoSwitchCase<GValue>;
+      }
+    },
+  );
 
-      InjectionContext.restore(context, (): void => {
-        untracked<void>((): void => {
-          batch((): void => {
-            DOMMutations.batch((): void => {
-              let nextTemplate: DOMTemplate | undefined;
+  let currentTemplate: DOMTemplate | undefined;
 
-              for (const switchCase of cases) {
-                const last: number = switchCase.length - 1;
-                const template: DOMTemplate = switchCase[last] as DOMTemplate;
-                for (let i: number = 0; i < last; i++) {
-                  if (_value === switchCase[i]) {
-                    nextTemplate = template;
-                    break;
-                  }
-                }
-              }
+  weakEffect((container: Fragment): UndoFunction => {
+    const _value: GValue = value();
 
-              if (nextTemplate === undefined) {
-                nextTemplate = defaultCase;
-              }
+    return batchUntracked((): UndoFunction => {
+      return effectScope((): void => {
+        let nextTemplate: DOMTemplate | undefined;
 
-              if (currentTemplate !== nextTemplate) {
-                if (currentTemplate !== undefined) {
-                  container.removeChildren();
-                }
-                if (nextTemplate !== undefined) {
-                  container.applyDOMTemplate(nextTemplate);
-                }
-                currentTemplate = nextTemplate;
-              }
-            });
-          });
-        });
+        for (const switchCase of _switchCases) {
+          const lastIndex: number = switchCase.length - 1;
+          const template: DOMTemplate = switchCase[lastIndex] as DOMTemplate;
+          for (let i: number = 0; i < lastIndex; i++) {
+            if (_value === switchCase[i]) {
+              nextTemplate = template;
+              break;
+            }
+          }
+        }
+
+        if (nextTemplate === undefined) {
+          nextTemplate = defaultCase;
+        }
+
+        if (currentTemplate !== nextTemplate) {
+          if (currentTemplate !== undefined) {
+            removeChildren(container);
+          }
+
+          appendChild(container, nextTemplate!());
+          currentTemplate = nextTemplate;
+        }
       });
     });
-  });
+  }, container);
+
+  return container;
 }

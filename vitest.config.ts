@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     dir: 'src',
+    environment: 'happy-dom',
     passWithNoTests: true,
     coverage: {
       provider: 'istanbul',

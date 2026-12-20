@@ -16,7 +16,7 @@ import { generatePreCookedTemplateFromNode } from '../node/generate-pre-cooked-t
  */
 export function generateUnresolvedDOMTemplateFromElement(node: Element): PreCookedTemplate {
   const namespace: string = node.namespaceURI!;
-  const name: string = node.tagName.toLowerCase();
+  const name: string = node.localName;
   let is: string | undefined;
 
   const preCookedAttributeTemplates: PreCookedAttributeTemplate[] = [];

@@ -89,6 +89,18 @@ describe('InjectableStyleSheet', () => {
 
       expect(document.adoptedStyleSheets.length).toBe(initialCount);
     });
+
+    test('Throws when the stylesheet was externally removed from the container', () => {
+      const injectableStyleSheet: InjectableStyleSheet =
+        InjectableStyleSheet.parse('div { color: red; }');
+      const initialCount: number = document.adoptedStyleSheets.length;
+      const undo: UndoFunction = injectableStyleSheet.inject(document);
+      const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
+      document.adoptedStyleSheets.splice(document.adoptedStyleSheets.indexOf(sheet!), 1);
+
+      expect(() => undo()).toThrow('The injected stylesheet could not be found in this container');
+      expect(document.adoptedStyleSheets.length).toBe(initialCount);
+    });
   });
 
   describe('injectFrom', () => {

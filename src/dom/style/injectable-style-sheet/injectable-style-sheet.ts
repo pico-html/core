@@ -69,15 +69,22 @@ export class InjectableStyleSheet {
    */
   #remove(container: DocumentOrShadowRoot): void {
     const count: number | undefined = this.#injected.get(container);
-    console.assert(count !== undefined);
+
+    if (count === undefined) {
+      throw new Error('The stylesheet is not injected in this container');
+    }
 
     if (count === 1) {
       this.#injected.delete(container);
       const index: number = container.adoptedStyleSheets.indexOf(this.#sheet);
-      console.assert(index !== -1);
+
+      if (index === -1) {
+        throw new Error('The injected stylesheet could not be found in this container');
+      }
+
       container.adoptedStyleSheets.splice(index, 1);
     } else {
-      this.#injected.set(container, count! - 1);
+      this.#injected.set(container, count - 1);
     }
   }
 

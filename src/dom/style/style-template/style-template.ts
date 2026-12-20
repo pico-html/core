@@ -255,7 +255,7 @@ function replaceCSSSelectorHostContextSelector(selector: string, hostSelector: s
   return newSelector;
 }
 
-function extractParenthesisContent(input: string, position: number = 0): number {
+function extractParenthesisContent(input: string, position: number): number {
   let count: number = 1;
   let i: number = position + 1;
   let j: number = 1000;

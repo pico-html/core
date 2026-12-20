@@ -172,6 +172,23 @@ describe('StyleTemplate', () => {
       undo();
     });
 
+    test('Replaces the ":host-context" selector without argument by the attribute selector', () => {
+      const template: StyleTemplate = StyleTemplate.parse(
+        'div :host-context span { color: blue; }',
+      );
+      const element: HTMLElement = document.createElement('div');
+      document.body.appendChild(element);
+
+      const undo: UndoFunction = template.applyTo(element);
+
+      const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
+      expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
+        `div ${template.selector} span`,
+      );
+
+      undo();
+    });
+
     test('Keeps rules without host selector unchanged', () => {
       const template: StyleTemplate = StyleTemplate.parse(
         '@keyframes spin { from { transform: rotate(0deg); } }',
@@ -186,6 +203,20 @@ describe('StyleTemplate', () => {
       expect(sheet?.cssRules[0]?.cssText).not.toContain(template.selector);
 
       undo();
+    });
+
+    test('Throws when the ":host(" parenthesis is never closed', () => {
+      // the ":host(" occurrence inside the quoted attribute value is not a host
+      // selector, and the selector contains no closing parenthesis at all
+      expect(() => StyleTemplate.parse('[data-x=":host("] { color: red; }')).toThrow(
+        'Missing closing parenthesis',
+      );
+    });
+
+    test('Throws when the ":host(...)" parenthesis nesting is too deep', () => {
+      expect(() =>
+        StyleTemplate.parse(`:host(${'('.repeat(500)}${')'.repeat(500)}) { color: red; }`),
+      ).toThrow('Too much parenthesis nesting');
     });
   });
 

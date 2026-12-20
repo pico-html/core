@@ -168,6 +168,9 @@ function replaceCSSSelectorHostAndHostContextSelectors(
   selector: string,
   hostSelector: string,
 ): string {
+  // ':host-context' must be replaced before ':host': ':host' is a prefix of
+  // ':host-context', so a ':host' replacement running first would corrupt its
+  // selector into `${hostSelector}-context(...)`.
   return replaceCSSSelectorHostSelector(
     replaceCSSSelectorHostContextSelector(selector, hostSelector),
     hostSelector,

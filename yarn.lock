@@ -621,7 +621,7 @@ __metadata:
     "@vitest/coverage-istanbul": "npm:^5.1.2"
     "@xstd/map-function": "npm:^1.3.0"
     "@xstd/primite-value": "npm:^1.0.0"
-    "@xstd/signal": "npm:^1.2.1"
+    "@xstd/signal": "npm:^1.2.2"
     "@xstd/undo-function": "npm:^1.0.0"
     fabrique: "npm:2.1.5"
     happy-dom: "npm:^21.0.4"
@@ -1137,14 +1137,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@xstd/signal@npm:^1.2.1":
-  version: 1.2.1
-  resolution: "@xstd/signal@npm:1.2.1"
+"@xstd/signal@npm:^1.2.2":
+  version: 1.2.2
+  resolution: "@xstd/signal@npm:1.2.2"
   dependencies:
     "@xstd/equal-function": "npm:^1.0.0"
     "@xstd/undo-function": "npm:^1.0.0"
     alien-signals: "npm:^3.2.1"
-  checksum: 10c0/142dd4476a342f09a972d2250b108459a3e23ee1a3f1cba9debe5567e09f17e6d5eb295e7523beb24717031bb63d3363c3278f411b10a3c6e27f38cff626b0d3
+  checksum: 10c0/a6af7d1aad2dd1f0dcaa4b24dd94e819bbe8d0372d0e22f9f096b1f18dabc44ea6ce348ea84533abf9174e9260e6533de2a7a5f9238906c106aefdcb82fd6c5f
   languageName: node
   linkType: hard
 

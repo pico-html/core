@@ -53,7 +53,7 @@
   "dependencies": {
     "@xstd/map-function": "^1.3.0",
     "@xstd/primite-value": "^1.0.0",
-    "@xstd/signal": "^1.2.1",
+    "@xstd/signal": "^1.2.2",
     "@xstd/undo-function": "^1.0.0"
   }
 }

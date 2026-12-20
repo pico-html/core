@@ -1,7 +1,10 @@
+import { effect } from '@xstd/signal';
+import type { UndoFunction } from '@xstd/undo-function';
 import { describe, expect, test } from 'vitest';
 import { Fragment } from '../../../../fragment/fragment.ts';
 import { attachShadow } from '../../../../shadow-root/methods/attach-shadow/attach-shadow.ts';
 import { appendChild } from '../../methods/append-child/append-child.ts';
+import { removeChild } from '../../methods/remove-child/remove-child.ts';
 import { isConnected } from './is-connected.ts';
 
 describe('isConnected', () => {
@@ -69,6 +72,42 @@ describe('isConnected', () => {
       const child: Element = appendChild(shadowRoot, document.createElement('span'));
 
       expect(isConnected(child)).toBe(true);
+    });
+  });
+
+  describe('Reactivity', () => {
+    test('Re-evaluates an effect when the node is connected and disconnected', () => {
+      const element: HTMLDivElement = document.createElement('div');
+      const states: boolean[] = [];
+
+      const stop: UndoFunction = effect((): void => {
+        states.push(isConnected(element));
+      });
+
+      appendChild(document.body, element);
+      removeChild(document.body, element);
+
+      expect(states).toEqual([false, true, false]);
+
+      stop();
+    });
+
+    test('Re-evaluates an effect when an ancestor of the node moves', () => {
+      const parent: HTMLDivElement = document.createElement('div');
+      appendChild(parent, document.createElement('span'));
+      const child: HTMLSpanElement = parent.lastElementChild as HTMLSpanElement;
+      const states: boolean[] = [];
+
+      const stop: UndoFunction = effect((): void => {
+        states.push(isConnected(child));
+      });
+
+      appendChild(document.body, parent);
+      removeChild(document.body, parent);
+
+      expect(states).toEqual([false, true, false]);
+
+      stop();
     });
   });
 });

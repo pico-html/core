@@ -150,7 +150,7 @@ theme.set('light'); // the class becomes "card light"
 ```
 
 > [!NOTE]
-> Comments are rendered as comment nodes (signals inside them create a reactive comment content). Elements requiring a table context (`<tr>`, `<td>`, …) are parsed correctly, even outside a `<table>`.
+> Comments are rendered as comment nodes (signals inside them create a reactive comment content). Elements requiring a table context (`<tr>`, `<td>`, …) are parsed correctly, even outside a `<table>`. The `is` attribute is supported for customized built-in elements.
 
 ### Directives
 
@@ -421,6 +421,7 @@ The framework manipulates the DOM through a thin virtual layer:
 - `Fragment` — a transparent container (a `Comment` node) grouping children; rendered templates compose through it.
 - Virtual node state (`parentNode`, `firstChild`, siblings…) — kept per node and resolved through the fragments, so that inserts and removals always target the right native nodes.
 - The full node operations: `appendChild`, `insertBefore` (with a `move` option preserving stateful elements), `removeChild`, `replaceChild`, `append`, `prepend`, `replaceChildren`, `after`, `before`, `remove`, `replaceWith`…
+- `attachShadow` — attaches a `ShadowRoot` to an element: the rendered children and the style injections are scoped to it.
 - `showFragments` — shows or hides every `Fragment` of a tree: a `Fragment` is visible when surrounded by its start and end flag comments.
 - `isConnected` — reactive connection state (directly or indirectly connected to a document), and `onConnected` — a callback invoked on each connection, backing the `style` hook.
 

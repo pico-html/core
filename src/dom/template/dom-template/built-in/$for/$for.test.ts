@@ -205,6 +205,25 @@ describe('$for', () => {
     expect(itemNames(container)).toEqual(['a']);
   });
 
+  test('Skips the re-insertion of a recycled entry whose node has been garbage collected', async () => {
+    const items = signal(['a', 'b']);
+
+    const container: Fragment = $for(items, createItemTemplate());
+
+    const nodeBRef: WeakRef<Node> = new WeakRef(listChildNodes(container)[1]);
+
+    removeChild(container, nodeBRef.deref()!);
+
+    await forceGC();
+
+    expect(nodeBRef.deref()).toBeUndefined();
+
+    items.set(['a', 'b']);
+
+    // 'b' is recycled but its node is gone: only 'a' remains rendered
+    expect(itemNames(container)).toEqual(['a']);
+  });
+
   test('Cleans up the entry effects when the entries are removed', () => {
     const tick = signal(0);
     const items = signal(['a']);

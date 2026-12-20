@@ -228,7 +228,7 @@ export function $for<GItem>(
             (getNextSibling(node) !== referenceNode && node !== referenceNode)
           ) {
             insertBefore(container, node, referenceNode);
-          } else if (referenceNode !== null) {
+          } else {
             referenceNode = getNextSibling(referenceNode);
           }
         }

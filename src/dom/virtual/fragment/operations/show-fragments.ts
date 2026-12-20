@@ -12,6 +12,15 @@ import { getFragmentEndFlag } from './get-fragment-end-flag.ts';
 import { getFragmentStartFlag } from './get-fragment-start-flag.ts';
 import { isFragmentVisible } from './is-fragment-visible.ts';
 
+/**
+ * Shows or hides every `Fragment` found in the tree starting at `node`.
+ *
+ * A `Fragment` is shown when surrounded by its start and end flags, as expected
+ * by `isFragmentVisible`.
+ *
+ * @param show Shows the `Fragment`s when `true`, hides them when `false`.
+ * @param node The root of the tree to process.
+ */
 export function showFragments(show: boolean = true, node: Node = document): void {
   return batchUntracked((): void => {
     if (isFragmentNode(node)) {

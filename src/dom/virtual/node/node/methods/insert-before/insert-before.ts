@@ -16,6 +16,10 @@ import { resolveAsReferenceNode } from '../../resolve-as/resolve-as-reference-no
 import { contains } from '../contains/contains.ts';
 
 export interface InsertBeforeOptions {
+  /**
+   * Moves the `node` instead of re-inserting it, so that stateful behaviours tied
+   * to its position are preserved.
+   */
   readonly move?: boolean;
 }
 

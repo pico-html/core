@@ -6,6 +6,8 @@ import { getFragmentEndFlag } from './get-fragment-end-flag.ts';
 import { getFragmentStartFlag } from './get-fragment-start-flag.ts';
 
 /**
+ * Returns `true` if `fragment` is surrounded by its start and end flags.
+ *
  * @reactive
  */
 export function isFragmentVisible(fragment: Fragment): boolean {

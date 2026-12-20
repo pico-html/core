@@ -5,6 +5,10 @@ import { resolveAsParentNode } from './resolve-as-parent-node.ts';
 
 /**
  * Returns a _resolved_ Node as if `referenceNode` was treated as a `ReferenceNode`.
+ *
+ * @param {Node} parentNode The parent node in which the insertion would occur.
+ * @param {ChildNode | null} referenceNode The reference node, or `null` to search after `parentNode`.
+ * @returns {ChildNode | null} The first _resolved_ Node marking the insertion position, or null if none exists.
  */
 export function resolveAsReferenceNode(
   parentNode: Node,

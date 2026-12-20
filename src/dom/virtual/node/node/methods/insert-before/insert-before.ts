@@ -62,13 +62,14 @@ export function insertBefore<GNode extends Node>(
         );
       }
 
+      // check if <referenceNode> is a child of <parentNode>.
+      if (getParentNode(referenceNode) !== parentNode) {
+        throw new Error("<referenceNode>'s parent node must be <parentNode>.");
+      }
+
       if (referenceNode === node || nodeNextSibling === referenceNode) {
         // <node> is already before <referenceNode>, so we have nothing to do
         return node;
-      }
-
-      if (getParentNode(referenceNode) !== parentNode) {
-        throw new Error("<referenceNode>'s parent node must be <parentNode>.");
       }
     }
 

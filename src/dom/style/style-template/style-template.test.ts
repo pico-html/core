@@ -88,7 +88,7 @@ describe('StyleTemplate', () => {
       );
     });
 
-    test('Replaces host selectors inside nested rules', () => {
+    test('Replaces host selectors inside "@media" rules', () => {
       const template: StyleTemplate = StyleTemplate.parse(
         '@media (min-width: 100px) { :host { color: yellow; } }',
       );
@@ -102,6 +102,57 @@ describe('StyleTemplate', () => {
       expect(mediaRule?.media.mediaText).toBe('(min-width: 100px)');
       expect((mediaRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         template.selector,
+      );
+    });
+
+    test('Replaces host selectors inside "@supports" rules', () => {
+      const template: StyleTemplate = StyleTemplate.parse(
+        '@supports (display: grid) { :host { display: grid; } }',
+      );
+      const element: HTMLElement = document.createElement('div');
+      document.body.appendChild(element);
+
+      template.applyTo(element);
+
+      const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
+      const supportsRule: CSSSupportsRule | undefined = sheet?.cssRules[0] as
+        CSSSupportsRule | undefined;
+      expect(supportsRule?.conditionText).toBe('(display: grid)');
+      expect((supportsRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
+        template.selector,
+      );
+    });
+
+    test('Replaces host selectors inside "@container" rules', () => {
+      const template: StyleTemplate = StyleTemplate.parse(
+        '@container (min-width: 50px) { :host { color: purple; } }',
+      );
+      const element: HTMLElement = document.createElement('div');
+      document.body.appendChild(element);
+
+      template.applyTo(element);
+
+      const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
+      const containerRule: CSSContainerRule | undefined = sheet?.cssRules[0] as
+        CSSContainerRule | undefined;
+      expect(containerRule?.conditionText).toBe('(min-width: 50px)');
+      expect((containerRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
+        template.selector,
+      );
+    });
+
+    test('Replaces the ":host-context(...)" selector containing nested parentheses', () => {
+      const template: StyleTemplate = StyleTemplate.parse(
+        ':host-context(.foo:not(.bar)) span { color: blue; }',
+      );
+      const element: HTMLElement = document.createElement('div');
+      document.body.appendChild(element);
+
+      template.applyTo(element);
+
+      const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
+      expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
+        `.foo:not(.bar) ${template.selector} span`,
       );
     });
 

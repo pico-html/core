@@ -50,9 +50,9 @@ unmount();
 
 ## 🧩 Templates
 
-Templates are the building blocks of the rendering: a template is a function returning a DOM `Node`, and the DOM is built by invoking templates.
+Templates are the building blocks of the rendering: a **template** is a function returning a DOM `Node`, and the DOM is built by invoking templates.
 
-The `html`, `svg` and `text` template strings turn markup into such templates: the static content is parsed once (cached per template string), then each invocation generates a fresh node with the current values. Templates are meant to be composed — nested into each other, returned by the built-in templates, or written as any custom function returning a `Node`.
+The `html`, `svg` and `text` **template strings** evaluate to a node directly: writing ``html`<div>Hello</div>` `` renders the node on the spot. To pass markup around — to `bootstrap`, to the built-in templates, or to your own abstractions — wrap it into a template: ``(): Node => html`<div>Hello</div>` ``.
 
 ### `html`, `svg` and `text`
 

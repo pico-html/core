@@ -152,12 +152,6 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
       if (resolvedStaticParts.length === 1) {
         // => is static attribute
         setAttribute(element, attributeName, resolvedStaticParts[0]);
-      } else if (isPureDynamicTemplateStringPart(staticParts)) {
-        // => is PURE template attribute
-        const value: Signal<PrimitiveValue> = values[0];
-        weakEffect((element: Element): void => {
-          setAttributeValue(element, attributeName, value());
-        }, element);
       } else {
         // => is IMPURE template attribute
         const value: Signal<string> = computed((): string => {

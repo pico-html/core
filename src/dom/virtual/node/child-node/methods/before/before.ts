@@ -1,4 +1,5 @@
 import { batchUntracked } from '../../../../../../libs/signal/batch-untracked/batch-untracked.private.ts';
+import { createText } from '../../../../text/create-text.ts';
 import { insertBefore } from '../../../node/methods/insert-before/insert-before.ts';
 import { getParentNode } from '../../../node/properties/parent-node/parent-node.ts';
 
@@ -20,7 +21,7 @@ export function before(node: ChildNode, nodes: readonly (Node | string)[]): void
 
       insertBefore(
         parentNode,
-        typeof nodeToInsert === 'string' ? new Text(nodeToInsert) : nodeToInsert,
+        typeof nodeToInsert === 'string' ? createText(nodeToInsert) : nodeToInsert,
         node,
       );
     }

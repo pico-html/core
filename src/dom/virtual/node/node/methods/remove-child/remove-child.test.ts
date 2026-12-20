@@ -236,4 +236,27 @@ describe('removeChild', () => {
 
     expect(getParentNode(c)).toBe(b);
   });
+
+  describe('Errors', () => {
+    test('Throws when the node is not a child of the given parent node', () => {
+      const parentA = createElement('div');
+      const parentB = createElement('div');
+      const node = insertBefore(parentA, new Text('abc'), null);
+
+      expect((): void => {
+        removeChild(parentB, node);
+      }).toThrowError('<node> is not a child of this node.');
+
+      // <node> remains attached to its real parent
+      expect(parentA.firstChild).toBe(node);
+    });
+
+    test('Throws when the node is detached', () => {
+      const parent = createElement('div');
+
+      expect((): void => {
+        removeChild(parent, new Fragment());
+      }).toThrowError('<node> is not a child of this node.');
+    });
+  });
 });

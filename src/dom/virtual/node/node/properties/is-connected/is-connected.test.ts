@@ -1,0 +1,74 @@
+import { describe, expect, test } from 'vitest';
+import { Fragment } from '../../../../fragment/fragment.ts';
+import { attachShadow } from '../../../../shadow-root/methods/attach-shadow/attach-shadow.ts';
+import { appendChild } from '../../methods/append-child/append-child.ts';
+import { isConnected } from './is-connected.ts';
+
+describe('isConnected', () => {
+  test('The document is connected', () => {
+    expect(isConnected(document)).toBe(true);
+  });
+
+  test('A standalone node is not connected', () => {
+    const element: HTMLDivElement = document.createElement('div');
+
+    expect(isConnected(element)).toBe(false);
+  });
+
+  test('A node appended to the document is connected', () => {
+    const element: HTMLDivElement = document.createElement('div');
+    appendChild(document.body, element);
+
+    expect(isConnected(element)).toBe(true);
+  });
+
+  test('A child of a connected node is connected', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    appendChild(document.body, parent);
+    const child: Text = appendChild(parent, new Text());
+
+    expect(isConnected(child)).toBe(true);
+  });
+
+  test('A child of a detached node is not connected', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const child: Text = appendChild(parent, new Text());
+
+    expect(isConnected(child)).toBe(false);
+  });
+
+  test('Traverses through a Fragment intermediate parent', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    appendChild(document.body, parent);
+    const fragment: Fragment = appendChild(parent, new Fragment());
+    const child: Text = appendChild(fragment, new Text());
+
+    expect(isConnected(child)).toBe(true);
+  });
+
+  describe('With ShadowRoot', () => {
+    test('A ShadowRoot is connected when its host is connected', () => {
+      const host: HTMLDivElement = document.createElement('div');
+      appendChild(document.body, host);
+      const shadowRoot: ShadowRoot = attachShadow(host, { mode: 'open' });
+
+      expect(isConnected(shadowRoot)).toBe(true);
+    });
+
+    test('A ShadowRoot is not connected when its host is detached', () => {
+      const host: HTMLDivElement = document.createElement('div');
+      const shadowRoot: ShadowRoot = attachShadow(host, { mode: 'open' });
+
+      expect(isConnected(shadowRoot)).toBe(false);
+    });
+
+    test('A child of a connected ShadowRoot is connected', () => {
+      const host: HTMLDivElement = document.createElement('div');
+      appendChild(document.body, host);
+      const shadowRoot: ShadowRoot = attachShadow(host, { mode: 'open' });
+      const child: Element = appendChild(shadowRoot, document.createElement('span'));
+
+      expect(isConnected(child)).toBe(true);
+    });
+  });
+});

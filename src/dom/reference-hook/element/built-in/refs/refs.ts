@@ -1,4 +1,4 @@
-import type { ElementReferenceHook } from '../element-reference-hook.ts';
+import type { ElementReferenceHook } from '../../element-reference-hook.ts';
 
 /**
  * Combines multiple ElementReferenceHooks into a single hook that calls each provided hook in sequence.

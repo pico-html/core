@@ -1,7 +1,7 @@
 import type { UndoFunction } from '@xstd/undo-function';
-import { uid } from '../../libs/uid/uid.private.ts';
-import { InjectableStyleSheet } from './injectable-style-sheet.ts';
-import { styleSheet } from './style-sheet.ts';
+import { uid } from '../../../libs/uid/uid.private.ts';
+import { InjectableStyleSheet } from '../injectable-style-sheet/injectable-style-sheet.ts';
+import { styleSheet } from '../style-sheet/style-sheet.ts';
 
 export interface StyleTemplateParseOptions {
   readonly attributeName?: string;

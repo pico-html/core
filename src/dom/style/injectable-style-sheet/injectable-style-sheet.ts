@@ -1,4 +1,6 @@
 import type { UndoFunction } from '@xstd/undo-function';
+import { isDocumentNode } from '../../virtual/document/is-document-node.ts';
+import { isShadowRoot } from '../../virtual/shadow-root/is-shadow-root.ts';
 
 /**
  * A class used to manage the injection and removal of CSS stylesheets into documents or shadow roots.
@@ -90,7 +92,7 @@ export class InjectableStyleSheet {
     let container: Node | null = node;
 
     while (container !== null) {
-      if (container instanceof Document || container instanceof ShadowRoot) {
+      if (isDocumentNode(container) || isShadowRoot(container)) {
         return container;
       } else {
         container = container.parentNode;

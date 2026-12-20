@@ -1,5 +1,15 @@
 import { computed, type Signal } from '@xstd/signal';
 
+/**
+ * Joins class names into a single reactive class name string.
+ *
+ * Static class names are included when their boolean value is `true`; signal class names
+ * are included while their current value is `true`. The `remaining` class names are appended as-is.
+ *
+ * @param input The class names, mapped to their static or reactive activation state.
+ * @param remaining Additional class names appended to the output.
+ * @returns A signal of the truthy class names, separated by spaces.
+ */
 export function clsx(
   input: Record<string, boolean | Signal<boolean>>,
   remaining?: string | Signal<string | undefined> | undefined,

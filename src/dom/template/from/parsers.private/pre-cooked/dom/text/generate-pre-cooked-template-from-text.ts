@@ -1,6 +1,6 @@
 import { isPrimitiveValue } from '@xstd/primite-value';
 import { isSignal } from '@xstd/signal';
-import { weakEffect } from '../../../../../../../libs/weak/weak-effect.ts';
+import { weakEffect } from '../../../../../../../libs/weak/weak-effect/weak-effect.ts';
 import { createDocumentFragment } from '../../../../../../virtual/document-fragment/create-document-fragment.ts';
 import { appendChild } from '../../../../../../virtual/node/node/methods/append-child/append-child.ts';
 import { createText } from '../../../../../../virtual/text/create-text.ts';

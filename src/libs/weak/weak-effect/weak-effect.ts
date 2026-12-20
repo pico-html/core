@@ -1,11 +1,25 @@
 import { effect } from '@xstd/signal';
 import type { UndoFunction } from '@xstd/undo-function';
-import { WeakRefGroup } from './weak-ref-group.ts';
+import { WeakRefGroup } from '../weak-ref-group/weak-ref-group.ts';
 
+/**
+ * An effect invoked with the captured arguments.
+ */
 export interface RunWeakEffect<GCapturedArguments extends readonly WeakKey[]> {
   (...capturedArguments: GCapturedArguments): UndoFunction | undefined | void;
 }
 
+/**
+ * Runs `fnc` with the captured arguments, and re-runs it when the reactive values it
+ * reads change.
+ *
+ * The effect is tied to the lifetime of the captured arguments: it stops once any of
+ * them has been garbage collected.
+ *
+ * @param fnc The effect to run with the captured arguments.
+ * @param capturedArguments The arguments tied to the effect's lifetime.
+ * @returns A function stopping the effect.
+ */
 export function weakEffect<GCapturedArguments extends readonly WeakKey[]>(
   fnc: RunWeakEffect<GCapturedArguments>,
   ...capturedArguments: GCapturedArguments

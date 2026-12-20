@@ -1,8 +1,8 @@
 import { effectScope, signal, type Signal, type WritableSignal } from '@xstd/signal';
 import type { UndoFunction } from '@xstd/undo-function';
 import { batchUntracked } from '../../../../../libs/signal/batch-untracked/batch-untracked.private.ts';
-import { uid } from '../../../../../libs/uid/uid.ts';
-import { weakEffect } from '../../../../../libs/weak/weak-effect.ts';
+import { uid } from '../../../../../libs/uid/uid.private.ts';
+import { weakEffect } from '../../../../../libs/weak/weak-effect/weak-effect.ts';
 import { isDocumentFragmentNode } from '../../../../virtual/document-fragment/is-document-fragment-node.ts';
 import { createFragment } from '../../../../virtual/fragment/create-fragment.ts';
 import { Fragment } from '../../../../virtual/fragment/fragment.ts';

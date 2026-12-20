@@ -1,6 +1,6 @@
 import { isPrimitiveValue, type PrimitiveValue } from '@xstd/primite-value';
 import { computed, isSignal, type Signal } from '@xstd/signal';
-import { weakEffect } from '../../../../../../libs/weak/weak-effect.ts';
+import { weakEffect } from '../../../../../../libs/weak/weak-effect/weak-effect.ts';
 
 import { isElementReferenceHook } from '../../../../../reference-hook/element/is-element-reference-hook.ts';
 import { removeAttribute } from '../../../../../virtual/element/methods/attribute/remove-attribute/remove-attribute.ts';

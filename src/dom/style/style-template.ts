@@ -1,5 +1,5 @@
 import type { UndoFunction } from '@xstd/undo-function';
-import { uid } from '../../libs/uid/uid.ts';
+import { uid } from '../../libs/uid/uid.private.ts';
 import { InjectableStyleSheet } from './injectable-style-sheet.ts';
 import { styleSheet } from './style-sheet.ts';
 

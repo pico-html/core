@@ -1,4 +1,4 @@
-import { uid } from '../../../libs/uid/uid.ts';
+import { uid } from '../../../libs/uid/uid.private.ts';
 
 /**
  * A virtual `Fragment` node: a transparent container used to group children.

@@ -55,12 +55,13 @@ export class StyleTemplate {
   }
 
   /**
-   * Applies this style template to the specified DOM element by adding an attribute, injecting styles,
-   * and setting up an undo function to remove the applied styles.
+   * Applies this style template to the specified DOM element by adding the template's attribute to it
+   * and injecting its styles into the element's container.
    *
    * @param {Element} node The DOM element to which the style template should be applied.
-   * @returns {UndoFunction} A function that, when called, removes the applied style template
-   *  from the DOM element and its container. Call this function when the Node becomes disconnected from the DOM.
+   * @returns {UndoFunction} A function that, when called, removes the injected stylesheet from
+   *  the element's container. The applied attribute is left on the element. Call this function
+   *  when the Node becomes disconnected from the DOM.
    */
   applyTo(node: Element): UndoFunction {
     const undo: UndoFunction = this.#injectableStyleSheet.injectFrom(node);

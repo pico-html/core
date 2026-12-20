@@ -15,6 +15,16 @@ export interface StyleTemplateParseOptions {
  * Represents a style template that provides functionality for parsing, processing, and dynamically applying
  * styles to DOM elements. This includes generating unique attribute-based selectors, injecting styles
  * into documents or shadow roots, and enabling removal of applied styles.
+ *
+ * @example
+ * ```ts
+ * const template = StyleTemplate.parse(':host { color: red; }');
+ *
+ * const element = html`<button #ref=${style(template)}>Click</button>`;
+ *
+ * document.body.appendChild(element);
+ * // The button matches the generated `[st-<uuid>]` attribute selector and is styled in red.
+ * ```
  */
 export class StyleTemplate {
   /**

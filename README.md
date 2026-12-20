@@ -310,7 +310,7 @@ expanded.set(true); // the attribute becomes aria-expanded="true"
 
 ### `clsx`
 
-Joins class names into a single reactive class name string: static entries are included when their boolean value is `true`, signal entries while their current value is `true`, and the `remaining` class names are appended as-is:
+Joins class names into a single reactive class name string: static entries are included when their boolean value is `true`, signal entries while their current value is `true`, and the optional `remaining` string is appended as-is:
 
 ```ts
 const isActive = signal(true);
@@ -325,7 +325,7 @@ isActive.set(false); // class="button"
 
 ### `stlx`
 
-Joins style declarations into a single reactive inline style string: static entries use their string value, signal entries their current value, and the `remaining` declarations are appended as-is:
+Joins style declarations into a single reactive inline style string: static entries use their string value, signal entries their current value, and the optional `remaining` string is appended as-is:
 
 ```ts
 const color = signal('red');

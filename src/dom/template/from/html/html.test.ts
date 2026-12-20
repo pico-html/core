@@ -45,4 +45,15 @@ describe('html', () => {
     expect((node as HTMLDivElement).getAttribute('class')).toBe('b');
     expect((node as HTMLDivElement).textContent).toBe('y');
   });
+
+  test('Renders the table-context elements outside of a table', () => {
+    const node: Node = html`<tr>
+      <td>A</td>
+    </tr>`;
+
+    expect(node).toBeInstanceOf(HTMLTableRowElement);
+    expect((node as Element).children.length).toBe(1);
+    expect((node as Element).children[0]).toBeInstanceOf(HTMLTableCellElement);
+    expect((node as Element).children[0].textContent).toBe('A');
+  });
 });

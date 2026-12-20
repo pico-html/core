@@ -84,13 +84,13 @@ export function $switch<GValue>(
       return effectScope((): void => {
         let nextTemplate: DOMTemplate | undefined;
 
-        for (const switchCase of _switchCases) {
+        switchCasesLoop: for (const switchCase of _switchCases) {
           const lastIndex: number = switchCase.length - 1;
           const template: DOMTemplate = switchCase[lastIndex] as DOMTemplate;
           for (let i: number = 0; i < lastIndex; i++) {
             if (_value === switchCase[i]) {
               nextTemplate = template;
-              break;
+              break switchCasesLoop;
             }
           }
         }

@@ -78,6 +78,17 @@ describe('$switch', () => {
     expect(children[0]).toBeInstanceOf(HTMLDivElement);
   });
 
+  test('Renders the template of the first case matching the value', () => {
+    const value = signal('a');
+
+    const container: Fragment = $switch(value, [
+      ['a', (): Node => document.createElement('div')],
+      ['a', (): Node => document.createElement('span')],
+    ]);
+
+    expect(listChildNodes(container)[0]).toBeInstanceOf(HTMLDivElement);
+  });
+
   test('Renders nothing when no case matches without a default case', () => {
     const value = signal('unknown');
 

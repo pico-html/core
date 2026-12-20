@@ -9,11 +9,11 @@ import { isShadowRoot } from '../../virtual/shadow-root/is-shadow-root.ts';
  */
 export class InjectableStyleSheet {
   /**
-   * Parses a CSS string and returns an instance of InjectableStyle.
+   * Parses a CSS string and returns an instance of InjectableStyleSheet.
    *
    * @param {string} css - The CSS string to be parsed and applied to a new CSSStyleSheet instance.
    * @param {CSSStyleSheetInit} [options] - Optional configuration object for the CSSStyleSheet.
-   * @return {InjectableStyleSheet} An instance of InjectableStyle containing the parsed CSSStyleSheet.
+   * @return {InjectableStyleSheet} An instance of InjectableStyleSheet containing the parsed CSSStyleSheet.
    */
   static parse(css: string, options?: CSSStyleSheetInit): InjectableStyleSheet {
     const sheet: CSSStyleSheet = new CSSStyleSheet(options);
@@ -66,6 +66,8 @@ export class InjectableStyleSheet {
    * Removes this stylesheet from the specified container or decrements its reference count.
    *
    * @param {DocumentOrShadowRoot} container - The document or shadow root where the stylesheet is removed.
+   * @throws {Error} When the stylesheet is not injected in this container, or when the injected
+   *  stylesheet is missing from the adopted stylesheets of this container.
    */
   #remove(container: DocumentOrShadowRoot): void {
     const count: number | undefined = this.#injected.get(container);
@@ -115,6 +117,7 @@ export class InjectableStyleSheet {
    * @param {Element} node - The DOM element whose container is used as the injection target.
    * @return {UndoFunction} A function that, when called, removes the applied stylesheet.
    * Call this function when the Node becomes disconnected from the DOM.
+   * @throws {Error} When no container is found (the node is not connected to a document or a shadow root).
    */
   injectFrom(node: Element): UndoFunction {
     return this.inject(this.#getContainer(node));

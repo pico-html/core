@@ -12,7 +12,8 @@ export interface HTMLElementReferenceHook {
  * Creates an `ElementReferenceHook` from an `HTMLElementReferenceHook`.
  *
  * @param {HTMLElementReferenceHook} hook The hook to transform.
- * @returns {ElementReferenceHook} A new `ElementReferenceHook` that applies the provided hook to HTMLElements only.
+ * @returns {ElementReferenceHook} A new ElementReferenceHook that applies the provided hook when
+ *  the node is an HTMLElement, and throws otherwise.
  */
 export function htmlElementReferenceHook(hook: HTMLElementReferenceHook): ElementReferenceHook {
   return (node: Element): void => {

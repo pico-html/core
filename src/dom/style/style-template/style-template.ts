@@ -3,7 +3,11 @@ import { uid } from '../../../libs/uid/uid.private.ts';
 import { InjectableStyleSheet } from '../injectable-style-sheet/injectable-style-sheet.ts';
 import { styleSheet } from '../style-sheet/style-sheet.ts';
 
+/**
+ * The options for parsing a style template.
+ */
 export interface StyleTemplateParseOptions {
+  /** The attribute name used as selector. Defaults to a unique generated name (prefixed with `st-`). */
   readonly attributeName?: string;
 }
 

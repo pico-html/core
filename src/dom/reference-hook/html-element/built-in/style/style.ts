@@ -3,7 +3,10 @@ import type { ElementReferenceHook } from '../../../element/element-reference-ho
 import { htmlElementReferenceHook } from '../../html-element-reference-hook.ts';
 
 /**
- * Applies a series of style templates to an HTML element and returns a reference hook.
+ * Creates a reference hook applying the provided style templates to an `HTMLElement`, in order.
+ *
+ * @param templates The style templates to apply, in order.
+ * @returns A reference hook applying each style template to the element, in order.
  */
 export function style(...templates: StyleTemplate[]): ElementReferenceHook {
   return htmlElementReferenceHook((node: HTMLElement): void => {

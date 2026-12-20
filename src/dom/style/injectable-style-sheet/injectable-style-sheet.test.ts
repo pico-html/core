@@ -12,11 +12,13 @@ describe('InjectableStyleSheet', () => {
       const injectableStyleSheet: InjectableStyleSheet =
         InjectableStyleSheet.parse('div { color: red; }');
 
-      injectableStyleSheet.inject(document);
+      const undo: UndoFunction = injectableStyleSheet.inject(document);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect(sheet?.cssRules.length).toBe(1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.cssText).toBe('div { color: red; }');
+
+      undo();
     });
 
     test('Forwards the options to the created CSSStyleSheet', () => {
@@ -25,9 +27,11 @@ describe('InjectableStyleSheet', () => {
         { disabled: true },
       );
 
-      injectableStyleSheet.inject(document);
+      const undo: UndoFunction = injectableStyleSheet.inject(document);
 
       expect(document.adoptedStyleSheets.at(-1)?.disabled).toBe(true);
+
+      undo();
     });
   });
 

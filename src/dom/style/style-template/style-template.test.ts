@@ -36,13 +36,15 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect(sheet?.cssRules.length).toBe(1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.cssText).toBe(
         `${template.selector} { color: red; }`,
       );
+
+      undo();
     });
 
     test('Replaces the ":host(...)" selector by the attribute selector combined with the argument', () => {
@@ -50,12 +52,14 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         `${template.selector}.foo`,
       );
+
+      undo();
     });
 
     test('Replaces the ":host-context(...)" selector by the argument followed by the attribute selector', () => {
@@ -65,12 +69,14 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         `.foo ${template.selector} span`,
       );
+
+      undo();
     });
 
     test('Keeps the selector part preceding ":host-context(...)"', () => {
@@ -80,12 +86,14 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         `div .foo ${template.selector} span`,
       );
+
+      undo();
     });
 
     test('Replaces host selectors inside "@media" rules', () => {
@@ -95,7 +103,7 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       const mediaRule: CSSMediaRule | undefined = sheet?.cssRules[0] as CSSMediaRule | undefined;
@@ -103,6 +111,8 @@ describe('StyleTemplate', () => {
       expect((mediaRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         template.selector,
       );
+
+      undo();
     });
 
     test('Replaces host selectors inside "@supports" rules', () => {
@@ -112,7 +122,7 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       const supportsRule: CSSSupportsRule | undefined = sheet?.cssRules[0] as
@@ -121,6 +131,8 @@ describe('StyleTemplate', () => {
       expect((supportsRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         template.selector,
       );
+
+      undo();
     });
 
     test('Replaces host selectors inside "@container" rules', () => {
@@ -130,7 +142,7 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       const containerRule: CSSContainerRule | undefined = sheet?.cssRules[0] as
@@ -139,6 +151,8 @@ describe('StyleTemplate', () => {
       expect((containerRule?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         template.selector,
       );
+
+      undo();
     });
 
     test('Replaces the ":host-context(...)" selector containing nested parentheses', () => {
@@ -148,12 +162,14 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect((sheet?.cssRules[0] as CSSStyleRule | undefined)?.selectorText).toBe(
         `.foo:not(.bar) ${template.selector} span`,
       );
+
+      undo();
     });
 
     test('Keeps rules without host selector unchanged', () => {
@@ -163,11 +179,13 @@ describe('StyleTemplate', () => {
       const element: HTMLElement = document.createElement('div');
       document.body.appendChild(element);
 
-      template.applyTo(element);
+      const undo: UndoFunction = template.applyTo(element);
 
       const sheet: CSSStyleSheet | undefined = document.adoptedStyleSheets.at(-1);
       expect(sheet?.cssRules[0]?.cssText).toContain('@keyframes spin');
       expect(sheet?.cssRules[0]?.cssText).not.toContain(template.selector);
+
+      undo();
     });
   });
 

@@ -64,9 +64,7 @@ export function generatePreCookedTemplateFromText(input: string): PreCookedTempl
 /* INTERNAL */
 
 function unknownValueToNode(value: unknown): Node {
-  if (isPrimitiveValue(value)) {
-    return createText(String(value));
-  } else if (isSignal(value)) {
+  if (isSignal(value)) {
     const node: Text = createText();
     weakEffect((node: Text): void => {
       node.data = String(value());

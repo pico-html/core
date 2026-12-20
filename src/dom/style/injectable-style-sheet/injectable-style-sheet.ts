@@ -103,9 +103,9 @@ export class InjectableStyleSheet {
   }
 
   /**
-   * Injects this stylesheet from the specified DOM element.
+   * Injects this stylesheet into the container of the specified DOM element.
    *
-   * @param {Element} node - The DOM element from which the stylesheet should be applied.
+   * @param {Element} node - The DOM element whose container is used as the injection target.
    * @return {UndoFunction} A function that, when called, removes the applied stylesheet.
    * Call this function when the Node becomes disconnected from the DOM.
    */

@@ -37,6 +37,10 @@ describe('stlx', () => {
     expect(style()).toBe('color: red');
   });
 
+  test('Does not append a separator for an empty remaining', () => {
+    expect(stlx({ color: 'red' }, '')()).toBe('color: red');
+  });
+
   test('Returns the remaining declarations when the input is empty', () => {
     expect(stlx({}, 'margin: 0')()).toBe('margin: 0');
   });

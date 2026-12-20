@@ -25,7 +25,7 @@ export function stlx(
     const remainingValue: string | undefined =
       remaining === undefined || typeof remaining === 'string' ? remaining : remaining();
 
-    if (remainingValue !== undefined) {
+    if (remainingValue !== undefined && remainingValue !== '') {
       output = output === '' ? remainingValue : `${output}; ${remainingValue}`;
     }
 

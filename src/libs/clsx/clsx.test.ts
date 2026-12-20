@@ -41,6 +41,10 @@ describe('clsx', () => {
     expect(classes()).toBe('a');
   });
 
+  test('Does not append a separator for an empty remaining', () => {
+    expect(clsx({ a: true }, '')()).toBe('a');
+  });
+
   test('Returns the remaining classes when no class is truthy', () => {
     expect(clsx({ a: false }, 'extra')()).toBe('extra');
   });

@@ -20,7 +20,8 @@ import {
  *
  * Directive attributes provide additional behaviours:
  * - `#ref=${hook}` invokes the element reference hook with the generated element,
- * - `#props=${record}` sets the record entries as element properties (signals included).
+ * - `#props=${record}` sets the record entries as element properties (signals included),
+ *   typed by {@link Props}.
  *
  * @example
  * ```ts

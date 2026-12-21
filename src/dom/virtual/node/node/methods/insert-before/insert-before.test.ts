@@ -495,6 +495,25 @@ describe('insertBefore', () => {
     });
   });
 
+  describe('Without a resolved native parent', () => {
+    test('Detaches the node from the native DOM when moving it into a detached Fragment', () => {
+      const a = createElement('div');
+      const node = insertBefore(a, new Text('node'), null);
+
+      const fragment = new Fragment();
+      insertBefore(fragment, node, null);
+
+      // <node> moved from <a> to <fragment> in the virtual tree
+      expect(getParentNode(node)).toBe(fragment);
+      expect(getFirstChild(fragment)).toBe(node);
+      expect(getFirstChild(a)).toBe(null);
+
+      // <node> is detached from <a> in the native DOM
+      expect(node.parentNode).toBe(null);
+      expect(a.outerHTML).toBe('<div></div>');
+    });
+  });
+
   describe('With move option', () => {
     test('Uses moveBefore instead of insertBefore on the native DOM', () => {
       const a = createElement('div');

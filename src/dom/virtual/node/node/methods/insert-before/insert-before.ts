@@ -150,7 +150,18 @@ export function insertBefore<GNode extends Node>(
     const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
 
     // verify if parent node exists
-    if (resolvedParentNode !== null) {
+    if (resolvedParentNode === null) {
+      // <parentNode> resolves to no native Node: <node> is moved into a detached
+      // Fragment, so its _resolved_ child Nodes are detached from their native parents
+      const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
+
+      for (let i: number = 0; i < resolvedChildNodes.length; i++) {
+        const resolvedChildNodeParentNode: ParentNode | null = resolvedChildNodes[i].parentNode;
+        if (resolvedChildNodeParentNode !== null) {
+          resolvedChildNodeParentNode.removeChild(resolvedChildNodes[i]);
+        }
+      }
+    } else {
       // get the _resolved_ child Nodes belonging to <node>
       const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
 

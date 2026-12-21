@@ -88,10 +88,14 @@ export function replaceChild<GNode extends Node>(
       // removing the ones of <child>: the native DOM validates the replacement at
       // the insertion, before mutating anything
       if (resolvedNodeChildNodes.length > 0) {
-        // get the _resolved_ Node relative to the child's next sibling
+        // get the _resolved_ Node relative to the child's next sibling; when <node> is
+        // the child's next sibling, the reference is searched after <node>, else it
+        // would resolve to one of the _resolved_ Nodes of <node> itself
+        const referenceNode: ChildNode | null =
+          childNextSibling === node ? getNextSibling(node) : childNextSibling;
         const resolvedReferenceNode: Node | null = resolveAsReferenceNode(
           parentNode,
-          childNextSibling,
+          referenceNode,
         );
 
         // the _resolved_ Nodes of <node> take the place of the ones of <child>, so

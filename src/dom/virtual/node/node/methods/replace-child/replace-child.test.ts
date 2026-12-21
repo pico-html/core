@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createDocumentFragment } from '../../../../document-fragment/create-document-fragment.ts';
 import { Fragment } from '../../../../fragment/fragment.ts';
 import { getFirstChild } from '../../properties/first-child/first-child.ts';
@@ -336,6 +336,44 @@ describe('replaceChild', () => {
       // <text> is detached from <fragment> in the native DOM
       expect(text.parentNode).toBe(null);
       expect(fragment.childNodes.length).toBe(0);
+    });
+  });
+
+  describe('With the node as the child next sibling', () => {
+    test('Performs no native mutation when replacing a child with the following sibling Fragment', () => {
+      const parent = document.createElement('div');
+      const old = insertBefore(parent, new Text('old'), null);
+      const fragment = insertBefore(parent, new Fragment(), null);
+      insertBefore(fragment, new Text('a'), null);
+      insertBefore(fragment, new Text('b'), null);
+
+      const nativeInsertBeforeSpy = vi.spyOn(parent, 'insertBefore');
+
+      replaceChild(parent, fragment, old);
+
+      // the _resolved_ Nodes are already at their final native position
+      expect(nativeInsertBeforeSpy).not.toHaveBeenCalled();
+
+      expect(getFirstChild(parent)).toBe(fragment);
+      expect(getParentNode(old)).toBe(null);
+      expect(parent.outerHTML).toBe('<div>ab</div>');
+    });
+
+    test('Keeps the native order when replacing a child resolving to no native node', () => {
+      const parent = document.createElement('div');
+      const empty = insertBefore(parent, new Fragment(), null);
+      const fragment = insertBefore(parent, new Fragment(), null);
+      insertBefore(fragment, new Text('a'), null);
+      insertBefore(fragment, new Text('b'), null);
+
+      replaceChild(parent, fragment, empty);
+
+      expect(getFirstChild(parent)).toBe(fragment);
+      expect(getParentNode(empty)).toBe(null);
+      expect(getParentNode(fragment)).toBe(parent);
+
+      // the native order mirrors the virtual one: [a, b]
+      expect(parent.outerHTML).toBe('<div>ab</div>');
     });
   });
 

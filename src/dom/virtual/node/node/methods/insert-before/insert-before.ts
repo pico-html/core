@@ -112,10 +112,15 @@ export function insertBefore<GNode extends Node>(
       }
     }
 
+    // capture the values used to link <node> into <parentNode>, so that they may
+    // be restored if the native mutation fails
+    const parentNodeLastChild: ChildNode | null =
+      referenceNode === null ? getLastChild(parentNode) : null;
+    const referenceNodePreviousSibling: ChildNode | null =
+      referenceNode === null ? null : getPreviousSibling(referenceNode);
+
     // update <parentNode> relative to the provided <referenceNode>
     if (referenceNode === null) {
-      const parentNodeLastChild: ChildNode | null = getLastChild(parentNode);
-
       setPreviousSibling(node, parentNodeLastChild);
 
       if (parentNodeLastChild === null) {
@@ -127,8 +132,6 @@ export function insertBefore<GNode extends Node>(
 
       setLastChild(parentNode, node as unknown as ChildNode);
     } else {
-      const referenceNodePreviousSibling: ChildNode | null = getPreviousSibling(referenceNode);
-
       setPreviousSibling(node, referenceNodePreviousSibling);
 
       if (referenceNodePreviousSibling === null) {
@@ -146,45 +149,91 @@ export function insertBefore<GNode extends Node>(
 
     // MUTATE THE DOM
 
-    // convert <parentNode> as a _resolved_ ParentNode
-    const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
+    try {
+      // convert <parentNode> as a _resolved_ ParentNode
+      const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
 
-    // verify if parent node exists
-    if (resolvedParentNode === null) {
-      // <parentNode> resolves to no native Node: <node> is moved into a detached
-      // Fragment, so its _resolved_ child Nodes are detached from their native parents
-      const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
+      // verify if parent node exists
+      if (resolvedParentNode === null) {
+        // <parentNode> resolves to no native Node: <node> is moved into a detached
+        // Fragment, so its _resolved_ child Nodes are detached from their native parents
+        const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
 
-      for (let i: number = 0; i < resolvedChildNodes.length; i++) {
-        const resolvedChildNodeParentNode: ParentNode | null = resolvedChildNodes[i].parentNode;
-        if (resolvedChildNodeParentNode !== null) {
-          resolvedChildNodeParentNode.removeChild(resolvedChildNodes[i]);
+        for (let i: number = 0; i < resolvedChildNodes.length; i++) {
+          const resolvedChildNodeParentNode: ParentNode | null = resolvedChildNodes[i].parentNode;
+          if (resolvedChildNodeParentNode !== null) {
+            resolvedChildNodeParentNode.removeChild(resolvedChildNodes[i]);
+          }
         }
-      }
-    } else {
-      // get the _resolved_ child Nodes belonging to <node>
-      const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
+      } else {
+        // get the _resolved_ child Nodes belonging to <node>
+        const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
 
-      if (resolvedChildNodes.length > 0) {
-        // get the _resolved_ Node relative to <referenceNode>
-        const resolvedReferenceNode: Node | null = resolveAsReferenceNode(
-          parentNode,
-          referenceNode,
-        );
+        if (resolvedChildNodes.length > 0) {
+          // get the _resolved_ Node relative to <referenceNode>
+          const resolvedReferenceNode: Node | null = resolveAsReferenceNode(
+            parentNode,
+            referenceNode,
+          );
 
-        // if the last's node next sibling is the reference node, we may skip the insertion
-        const last: Node = resolvedChildNodes[resolvedChildNodes.length - 1];
-        if (last.parentNode !== resolvedParentNode || last.nextSibling !== resolvedReferenceNode) {
-          // insert the Nodes in the DOM.
-          const method: 'moveBefore' | 'insertBefore' = move ? 'moveBefore' : 'insertBefore';
-          for (let i: number = 0; i < resolvedChildNodes.length; i++) {
-            resolvedParentNode[method as 'insertBefore'](
-              resolvedChildNodes[i],
-              resolvedReferenceNode,
-            );
+          // if the last's node next sibling is the reference node, we may skip the insertion
+          const last: Node = resolvedChildNodes[resolvedChildNodes.length - 1];
+          if (last.parentNode !== resolvedParentNode || last.nextSibling !== resolvedReferenceNode) {
+            // insert the Nodes in the DOM.
+            const method: 'moveBefore' | 'insertBefore' = move ? 'moveBefore' : 'insertBefore';
+            for (let i: number = 0; i < resolvedChildNodes.length; i++) {
+              resolvedParentNode[method as 'insertBefore'](
+                resolvedChildNodes[i],
+                resolvedReferenceNode,
+              );
+            }
           }
         }
       }
+    } catch (error) {
+      // the native mutation failed: restore the internal state, <node> is put
+      // back where it was
+      if (nodeParentNode !== null) {
+        if (nodePreviousSibling === null) {
+          // <node> was the first child
+          setFirstChild(nodeParentNode, node as unknown as ChildNode);
+        } else {
+          setNextSibling(nodePreviousSibling, node as unknown as ChildNode);
+        }
+
+        if (nodeNextSibling === null) {
+          // <node> was the last child
+          setLastChild(nodeParentNode, node as unknown as ChildNode);
+        } else {
+          setPreviousSibling(nodeNextSibling, nodePreviousSibling);
+        }
+      }
+
+      if (referenceNode === null) {
+        setLastChild(parentNode, parentNodeLastChild);
+
+        if (parentNodeLastChild === null) {
+          // empty list
+          setFirstChild(parentNode, null);
+        } else {
+          setNextSibling(parentNodeLastChild, null);
+        }
+      } else {
+        setPreviousSibling(referenceNode, referenceNodePreviousSibling);
+
+        if (referenceNodePreviousSibling === null) {
+          // <referenceNode> was the first child
+          setFirstChild(parentNode, referenceNode as ChildNode);
+        } else {
+          setNextSibling(referenceNodePreviousSibling, referenceNode as ChildNode);
+        }
+      }
+
+      setPreviousSibling(node, nodePreviousSibling);
+      setNextSibling(node, nodeNextSibling);
+      setParentNode(node, nodeParentNode);
+
+      throw error;
     }
 
     return node;

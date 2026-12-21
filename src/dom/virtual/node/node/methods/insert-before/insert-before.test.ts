@@ -514,6 +514,23 @@ describe('insertBefore', () => {
     });
   });
 
+  describe('Native rejection', () => {
+    test('Leaves the trees unchanged when the native DOM rejects the insertion', () => {
+      const a = createElement('div');
+      const node = insertBefore(a, new Text('node'), null);
+
+      expect((): void => {
+        insertBefore(document, node, null);
+      }).toThrow();
+
+      // <node> remains attached to <a> in both trees
+      expect(node.parentNode).toBe(a);
+      expect(getParentNode(node)).toBe(a);
+      expect(getLastChild(a)).toBe(node);
+      expect(a.outerHTML).toBe('<div>node</div>');
+    });
+  });
+
   describe('With move option', () => {
     test('Uses moveBefore instead of insertBefore on the native DOM', () => {
       const a = createElement('div');

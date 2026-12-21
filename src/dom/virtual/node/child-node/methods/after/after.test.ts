@@ -57,4 +57,34 @@ describe('after', () => {
       "<node> does not have a parent; therefore, it's not possible to insert <nodes> after it.",
     );
   });
+
+  test('Keeps the following sibling at its position when it is part of the inserted nodes', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const c: Text = appendChild(parent, new Text('c'));
+    const x: Text = new Text('x');
+
+    after(a, [b, x]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(b);
+    expect(getNextSibling(b)).toBe(x);
+    expect(getNextSibling(x)).toBe(c);
+    expect(parent.outerHTML).toBe('<div>abxc</div>');
+  });
+
+  test('Keeps the node and its following sibling at their list positions', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const c: Text = appendChild(parent, new Text('c'));
+
+    after(a, [b, a]);
+
+    expect(getFirstChild(parent)).toBe(b);
+    expect(getNextSibling(b)).toBe(a);
+    expect(getNextSibling(a)).toBe(c);
+    expect(parent.outerHTML).toBe('<div>bac</div>');
+  });
 });

@@ -357,35 +357,6 @@ It backs the `style` reference hook: the styles are applied when the element joi
 > [!NOTE]
 > The effects created while rendering a template are tied to the lifetime of their nodes: they stop on unmount (`bootstrap`'s undo), and the weak-based internals (`weakEffect`, `WeakCallback`, `WeakRefGroup`, exported for advanced use) let the whole template tree be garbage collected without manual cleanup.
 
-## 🏪 Stores
-
-A minimal state container on top of signals:
-
-```ts
-import { action, hotSelector, selector, store } from '@pico-html/core';
-
-interface State {
-  readonly count: number;
-}
-
-const state = store<State>({ count: 0 });
-
-// selector — one cached signal per store, re-evaluated on each state change
-const selectCount = selector((state: State): number => state.count);
-selectCount(state)(); // 0
-selectCount(state) === selectCount(state); // true — same signal
-
-// hotSelector — a new signal on each call, for queries with extra arguments
-const selectGreaterThan = hotSelector((state: State, min: number): boolean => state.count > min);
-
-// action — updates the store from the state returned by `invoke`
-const increment = action((state: State, by: number): State => ({
-  ...state,
-  count: state.count + by,
-}));
-increment(state, 1);
-```
-
 ## 🎨 Styles
 
 `StyleTemplate.parse` scopes CSS to a unique attribute selector: the `:host` and `:host-context(...)` selectors are rewritten to `[st-<uuid>]`, matching any element carrying the template's attribute:
@@ -656,7 +627,7 @@ Measured on December 20, 2026 (Node v26.13.0, vite v8.4.4, target `baseline-wide
 | todo-list (README example) |  20 kB | 7.3 kB | 6.4 kB |
 | signal only (floor)        | 6.0 kB | 2.2 kB | 2.0 kB |
 
-The example pulls in 73 of the 119 published modules: tree-shaking drops the unused features (`store`, `svg`, `text`, `$switch`, `bootstrap`…), and the todo example costs ~14 kB min+gzip on top of the `@xstd/signal` floor.
+The example pulls in 73 of the 118 published modules: tree-shaking drops the unused features (`svg`, `text`, `$switch`, `bootstrap`…), and the todo example costs ~14 kB min+gzip on top of the `@xstd/signal` floor.
 
 ## 📜 Documentation
 

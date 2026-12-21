@@ -178,7 +178,10 @@ export function insertBefore<GNode extends Node>(
 
           // if the last's node next sibling is the reference node, we may skip the insertion
           const last: Node = resolvedChildNodes[resolvedChildNodes.length - 1];
-          if (last.parentNode !== resolvedParentNode || last.nextSibling !== resolvedReferenceNode) {
+          if (
+            last.parentNode !== resolvedParentNode ||
+            last.nextSibling !== resolvedReferenceNode
+          ) {
             // insert the Nodes in the DOM.
             const method: 'moveBefore' | 'insertBefore' = move ? 'moveBefore' : 'insertBefore';
             for (let i: number = 0; i < resolvedChildNodes.length; i++) {

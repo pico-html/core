@@ -121,4 +121,36 @@ describe('replaceWith', () => {
     }).not.toThrow();
     expect(getParentNode(node)).toBe(null);
   });
+
+  test('Keeps the node in place when it is its own replacement', () => {
+    const parent = document.createElement('div');
+    const first = insertBefore(parent, new Text('first'), null);
+    const node = insertBefore(parent, new Text('node'), null);
+    const last = insertBefore(parent, new Text('last'), null);
+
+    replaceWith(node, [node]);
+
+    expect(getFirstChild(parent)).toBe(first);
+    expect(getNextSibling(first)).toBe(node);
+    expect(getNextSibling(node)).toBe(last);
+    expect(getParentNode(node)).toBe(parent);
+    expect(parent.outerHTML).toBe('<div>firstnodelast</div>');
+  });
+
+  test('Keeps the node at its position when it is part of its replacements', () => {
+    const parent = document.createElement('div');
+    const a = insertBefore(parent, new Text('a'), null);
+    const b = insertBefore(parent, new Text('b'), null);
+    const c = insertBefore(parent, new Text('c'), null);
+    const x = new Text('x');
+
+    replaceWith(b, [x, b]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(x);
+    expect(getNextSibling(x)).toBe(b);
+    expect(getNextSibling(b)).toBe(c);
+    expect(getParentNode(b)).toBe(parent);
+    expect(parent.outerHTML).toBe('<div>axbc</div>');
+  });
 });

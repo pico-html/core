@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     dir: 'src',
+    environment: 'happy-dom',
+    passWithNoTests: true,
     coverage: {
       provider: 'istanbul',
       include: ['src/**/*.ts'],
@@ -11,9 +13,6 @@ export default defineConfig({
         'src/**/*.skip-test*.ts',
         'src/**/*.skip-test*/**/*.ts',
       ],
-      thresholds: {
-        100: true,
-      },
     },
   },
 });

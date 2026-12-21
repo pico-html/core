@@ -446,6 +446,16 @@ describe('insertBefore', () => {
         insertBefore(b, a, null);
       }).toThrowError('The provided <node> is parent of <parentNode> (circular hierarchy).');
     });
+
+    test('Throws when a populated DocumentFragment is inserted into itself', () => {
+      const fragment = createDocumentFragment();
+      insertBefore(fragment, new Text('b'), null);
+      insertBefore(fragment, new Text('c'), null);
+
+      expect((): void => {
+        insertBefore(fragment, fragment, null);
+      }).toThrowError('The provided <node> is parent of <parentNode> (circular hierarchy).');
+    });
   });
 
   describe('With a referenceNode having a previous sibling', () => {

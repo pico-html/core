@@ -77,6 +77,11 @@ export function insertBefore<GNode extends Node>(
       }
     }
 
+    // check if there is no circularity
+    if (contains(node, parentNode)) {
+      throw new Error('The provided <node> is parent of <parentNode> (circular hierarchy).');
+    }
+
     if (isDocumentFragmentNode(node)) {
       // TODO improve later with a faster algorithm
       let child: Node | null = getFirstChild(node);
@@ -86,11 +91,6 @@ export function insertBefore<GNode extends Node>(
         child = next;
       }
       return node;
-    }
-
-    // check if there is no circularity
-    if (contains(node, parentNode)) {
-      throw new Error('The provided <node> is parent of <parentNode> (circular hierarchy).');
     }
 
     // UPDATE THE INTERNAL STATE

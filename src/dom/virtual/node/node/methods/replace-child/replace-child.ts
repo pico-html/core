@@ -64,7 +64,26 @@ export function replaceChild<GNode extends Node>(
     // convert <parentNode> as a _resolved_ ParentNode
     const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
 
-    if (resolvedParentNode !== null) {
+    if (resolvedParentNode === null) {
+      // <parentNode> resolves to no native Node: <node> is moved into a detached
+      // Fragment, so its _resolved_ Nodes are detached from the native DOM
+      for (let i: number = 0; i < resolvedNodeChildNodes.length; i++) {
+        const resolvedNodeChildNode: Node = resolvedNodeChildNodes[i];
+        if (isDocumentFragmentNode(resolvedNodeChildNode)) {
+          // a DocumentFragment is never attached: its children are flattened into
+          // <parentNode> virtually, so they are detached from it
+          while (resolvedNodeChildNode.firstChild !== null) {
+            resolvedNodeChildNode.removeChild(resolvedNodeChildNode.firstChild);
+          }
+        } else {
+          const resolvedNodeChildNodeParentNode: ParentNode | null =
+            resolvedNodeChildNode.parentNode;
+          if (resolvedNodeChildNodeParentNode !== null) {
+            resolvedNodeChildNodeParentNode.removeChild(resolvedNodeChildNode);
+          }
+        }
+      }
+    } else {
       // insert the _resolved_ Nodes belonging to <node> where <child> was, before
       // removing the ones of <child>: the native DOM validates the replacement at
       // the insertion, before mutating anything

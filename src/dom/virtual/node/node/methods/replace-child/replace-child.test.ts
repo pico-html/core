@@ -297,6 +297,48 @@ describe('replaceChild', () => {
     });
   });
 
+  describe('Without a resolved native parent', () => {
+    test('Detaches the node from the native DOM when replacing a child of a detached Fragment', () => {
+      const a = document.createElement('div');
+      const node = insertBefore(a, new Text('node'), null);
+
+      const parent = new Fragment();
+      const child = insertBefore(parent, new Text('child'), null);
+
+      replaceChild(parent, node, child);
+
+      // <node> moved from <a> to <parent> in the virtual tree
+      expect(getParentNode(node)).toBe(parent);
+      expect(getFirstChild(parent)).toBe(node);
+      expect(getParentNode(child)).toBe(null);
+      expect(getFirstChild(a)).toBe(null);
+
+      // <node> is detached from <a> in the native DOM
+      expect(node.parentNode).toBe(null);
+      expect(a.outerHTML).toBe('<div></div>');
+    });
+
+    test('Detaches the DocumentFragment children when replacing a child of a detached Fragment', () => {
+      const parent = new Fragment();
+      const child = insertBefore(parent, new Text('child'), null);
+
+      const fragment = createDocumentFragment();
+      const text = insertBefore(fragment, new Text('node'), null);
+
+      replaceChild(parent, fragment, child);
+
+      // <fragment> is flattened: <text> belongs to <parent> in the virtual tree
+      expect(getParentNode(text)).toBe(parent);
+      expect(getFirstChild(parent)).toBe(text);
+      expect(getParentNode(fragment)).toBe(null);
+      expect(getFirstChild(fragment)).toBe(null);
+
+      // <text> is detached from <fragment> in the native DOM
+      expect(text.parentNode).toBe(null);
+      expect(fragment.childNodes.length).toBe(0);
+    });
+  });
+
   describe('Errors', () => {
     test('Throws when the child is not a child of the given parent node', () => {
       const parentA = document.createElement('div');

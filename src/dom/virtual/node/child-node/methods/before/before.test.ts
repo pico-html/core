@@ -54,4 +54,34 @@ describe('before', () => {
       "<node> does not have a parent; therefore, it's not possible to insert <nodes> before it.",
     );
   });
+
+  test('Keeps the node at its position when it is part of the inserted nodes', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const x: Text = new Text('x');
+
+    before(a, [a, x]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(x);
+    expect(getNextSibling(x)).toBe(b);
+    expect(parent.outerHTML).toBe('<div>axb</div>');
+  });
+
+  test('Inserts the included children in the provided order around the node', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const c: Text = appendChild(parent, new Text('c'));
+    const x: Text = new Text('x');
+
+    before(b, [a, b, x]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(b);
+    expect(getNextSibling(b)).toBe(x);
+    expect(getNextSibling(x)).toBe(c);
+    expect(parent.outerHTML).toBe('<div>abxc</div>');
+  });
 });

@@ -86,4 +86,20 @@ describe('generateUnresolvedDOMTemplateFromElement', () => {
     expect((node as Element).childNodes[0]).toBeInstanceOf(Comment);
     expect(((node as Element).childNodes[0] as Comment).data).toBe('flag');
   });
+
+  test('Generates a template reproducing the content of a nested template', () => {
+    const template: HTMLTemplateElement = document.createElement('template');
+    template.innerHTML = '<span>hello</span>';
+    const div: HTMLDivElement = document.createElement('div');
+    div.appendChild(template);
+
+    const node: Node = generateUnresolvedDOMTemplateFromElement(div)(new Map());
+
+    const nestedTemplate: HTMLTemplateElement = (node as Element)
+      .children[0] as HTMLTemplateElement;
+    expect(nestedTemplate).toBeInstanceOf(HTMLTemplateElement);
+    // the reproduced children land inside the template content, not as direct children
+    expect(nestedTemplate.content.textContent).toBe('hello');
+    expect(nestedTemplate.childNodes.length).toBe(0);
+  });
 });

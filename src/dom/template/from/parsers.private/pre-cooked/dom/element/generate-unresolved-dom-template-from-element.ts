@@ -1,5 +1,6 @@
 import { createElementNS } from '../../../../../../virtual/element/create-element-ns.ts';
 import { appendChild } from '../../../../../../virtual/node/node/methods/append-child/append-child.ts';
+import { isHTMLTemplateElement } from '../../../../../../virtual/template/is-html-template-element.ts';
 import { generatePreCookedAttributeTemplateFromAttr } from '../../../../../attribute-template.private/unresolved/from/attr/generate-pre-cooked-attribute-template-from-attr.ts';
 import type { PreCookedAttributeTemplate } from '../../../../../attribute-template.private/unresolved/pre-cooked-attribute-template.ts';
 import type { DynamicTemplateStringPartIdToValueMap } from '../../../../../template-string.private/parts/dynamic-template-string-part/id/map/dynamic-template-string-part-id-to-value-map.ts';
@@ -19,6 +20,10 @@ export function generateUnresolvedDOMTemplateFromElement(node: Element): PreCook
   const name: string = node.localName;
   let is: string | undefined;
 
+  // an HTML <template> element stores its children inside its `content` fragment
+  // (not as direct children): they are reproduced into the generated template's content
+  const isHTMLTemplate: boolean = isHTMLTemplateElement(node);
+
   const preCookedAttributeTemplates: PreCookedAttributeTemplate[] = [];
 
   for (let i: number = 0; i < node.attributes.length; i++) {
@@ -33,7 +38,9 @@ export function generateUnresolvedDOMTemplateFromElement(node: Element): PreCook
 
   const preCookedChildTemplates: PreCookedTemplate[] = [];
 
-  let child: Node | null = node.firstChild;
+  const childParentNode: Node = isHTMLTemplate ? (node as HTMLTemplateElement).content : node;
+
+  let child: Node | null = childParentNode.firstChild;
   while (child !== null) {
     preCookedChildTemplates.push(generatePreCookedTemplateFromNode(child));
     child = child.nextSibling;
@@ -46,8 +53,12 @@ export function generateUnresolvedDOMTemplateFromElement(node: Element): PreCook
       attributeTemplate(variables, element);
     }
 
+    const childContainer: Node = isHTMLTemplate
+      ? (element as HTMLTemplateElement).content
+      : element;
+
     for (const childTemplate of preCookedChildTemplates) {
-      appendChild(element, childTemplate(variables));
+      appendChild(childContainer, childTemplate(variables));
     }
 
     return element;

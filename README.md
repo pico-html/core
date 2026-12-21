@@ -296,17 +296,19 @@ bootstrap((): Node => html`<div class="banner">Welcome</div>`, {
 
 Small reactive utilities built on top of signals:
 
-### `booleanAttribute`
+### `stringBooleanAttribute`
 
-Maps a boolean signal to its HTML boolean attribute value — `'true'` or `'false'`:
+Maps a boolean signal to the `'true'` or `'false'` string value of a string-valued boolean attribute (like the ARIA states):
 
 ```ts
 const expanded = signal(false);
 
-const element = html`<button aria-expanded=${booleanAttribute(expanded)}>Menu</button>`;
+const element = html`<button aria-expanded=${stringBooleanAttribute(expanded)}>Menu</button>`;
 
 expanded.set(true); // the attribute becomes aria-expanded="true"
 ```
+
+/!\ Not for HTML boolean attributes (`disabled`, `checked`, ...): their mere presence makes them true, even when set to `"false"` — set them with a real boolean value.
 
 ### `clsx`
 
@@ -579,47 +581,47 @@ yarn bench:bundle-size
 
 Measured on December 20, 2026 (Node v26.13.0, `happy-dom`):
 
-| area                | benchmark                                            |   ops/s |    mean |
-| ------------------- | ---------------------------------------------------- | ------: | ------: |
-| `html`              | static template                                      |  27.1 k |   55 µs |
-| `html`              | primitives in text and attribute positions           |  61.3 k |   25 µs |
-| `html`              | event listener                                       |  78.7 k |   20 µs |
-| `html`              | nested templates                                     |  46.5 k |   32 µs |
-| `html`              | signal in text position                              |  27.7 k |   44 µs |
-| `html`              | signal in attribute position                         | 110.6 k |   13 µs |
-| `html`              | signal in mixed content attribute                    | 123.7 k |   13 µs |
-| `html`              | new template string (parsed on each iteration)       |  30.0 k |   41 µs |
-| `html`              | signal.set on a reactive text                        |   2.4 M | 0.43 µs |
-| `html`              | signal.set on a reactive attribute                   | 510.1 k |  2.1 µs |
-| `html`              | signal.set on a mixed content attribute              | 472.4 k |  2.2 µs |
-| `svg`               | static template                                      |  24.4 k |   61 µs |
-| `svg`               | signal in text position                              |  26.6 k |   51 µs |
-| `svg`               | signal.set on a reactive text                        |   2.5 M | 0.41 µs |
-| `text`              | static template                                      | 491.2 k |  2.6 µs |
-| `text`              | primitive values                                     | 380.3 k |  3.3 µs |
-| `text`              | signal in text position                              |  57.3 k |   26 µs |
-| `text`              | signal.set on a reactive text                        |   3.1 M | 0.33 µs |
-| `bootstrap`         | mount and unmount a static template                  |    14 k |   99 µs |
-| `bootstrap`         | mount and unmount a template with a reactive binding |  15.4 k |   77 µs |
-| `$if`               | create, mount and unmount                            |  23.3 k |   56 µs |
-| `$if`               | toggle the condition                                 |  48.5 k |   27 µs |
-| `$switch`           | create, mount and unmount                            |  21.4 k |   60 µs |
-| `$switch`           | switch to another case                               |  45.8 k |   29 µs |
-| `$switch`           | set the current case (no re-render)                  |  26.7 M | 0.04 µs |
-| `$reactiveTemplate` | create, mount and unmount                            |  23.7 k |   56 µs |
-| `$reactiveTemplate` | swap the rendered template                           |  47.7 k |   27 µs |
-| `$for`              | create, mount and unmount 100 items                  |     321 |  3.7 ms |
-| `$for`              | create, mount and unmount 1000 items                 |      31 | 32.7 ms |
-| `$for`              | reorder 100 items (recycled)                         |     946 |  1.1 ms |
-| `$for`              | replace 100 items (detached and created)             |     349 |  3.3 ms |
-| `clsx`              | create                                               |   6.9 M | 0.15 µs |
-| `clsx`              | recompute on signal.set                              | 506.1 k |  2.0 µs |
-| `stlx`              | create                                               |   6.6 M | 0.16 µs |
-| `stlx`              | recompute on signal.set                              | 501.5 k |  2.1 µs |
-| `booleanAttribute`  | create                                               |   4.8 M | 0.22 µs |
-| `booleanAttribute`  | recompute on signal.set                              | 510.6 k |  2.0 µs |
-| `StyleTemplate`     | parse a new style template                           |   9.7 k |  114 µs |
-| `StyleTemplate`     | mount and unmount a styled element                   |  24.1 k |   50 µs |
+| area                     | benchmark                                            |   ops/s |    mean |
+| ------------------------ | ---------------------------------------------------- | ------: | ------: |
+| `html`                   | static template                                      |  27.1 k |   55 µs |
+| `html`                   | primitives in text and attribute positions           |  61.3 k |   25 µs |
+| `html`                   | event listener                                       |  78.7 k |   20 µs |
+| `html`                   | nested templates                                     |  46.5 k |   32 µs |
+| `html`                   | signal in text position                              |  27.7 k |   44 µs |
+| `html`                   | signal in attribute position                         | 110.6 k |   13 µs |
+| `html`                   | signal in mixed content attribute                    | 123.7 k |   13 µs |
+| `html`                   | new template string (parsed on each iteration)       |  30.0 k |   41 µs |
+| `html`                   | signal.set on a reactive text                        |   2.4 M | 0.43 µs |
+| `html`                   | signal.set on a reactive attribute                   | 510.1 k |  2.1 µs |
+| `html`                   | signal.set on a mixed content attribute              | 472.4 k |  2.2 µs |
+| `svg`                    | static template                                      |  24.4 k |   61 µs |
+| `svg`                    | signal in text position                              |  26.6 k |   51 µs |
+| `svg`                    | signal.set on a reactive text                        |   2.5 M | 0.41 µs |
+| `text`                   | static template                                      | 491.2 k |  2.6 µs |
+| `text`                   | primitive values                                     | 380.3 k |  3.3 µs |
+| `text`                   | signal in text position                              |  57.3 k |   26 µs |
+| `text`                   | signal.set on a reactive text                        |   3.1 M | 0.33 µs |
+| `bootstrap`              | mount and unmount a static template                  |    14 k |   99 µs |
+| `bootstrap`              | mount and unmount a template with a reactive binding |  15.4 k |   77 µs |
+| `$if`                    | create, mount and unmount                            |  23.3 k |   56 µs |
+| `$if`                    | toggle the condition                                 |  48.5 k |   27 µs |
+| `$switch`                | create, mount and unmount                            |  21.4 k |   60 µs |
+| `$switch`                | switch to another case                               |  45.8 k |   29 µs |
+| `$switch`                | set the current case (no re-render)                  |  26.7 M | 0.04 µs |
+| `$reactiveTemplate`      | create, mount and unmount                            |  23.7 k |   56 µs |
+| `$reactiveTemplate`      | swap the rendered template                           |  47.7 k |   27 µs |
+| `$for`                   | create, mount and unmount 100 items                  |     321 |  3.7 ms |
+| `$for`                   | create, mount and unmount 1000 items                 |      31 | 32.7 ms |
+| `$for`                   | reorder 100 items (recycled)                         |     946 |  1.1 ms |
+| `$for`                   | replace 100 items (detached and created)             |     349 |  3.3 ms |
+| `clsx`                   | create                                               |   6.9 M | 0.15 µs |
+| `clsx`                   | recompute on signal.set                              | 506.1 k |  2.0 µs |
+| `stlx`                   | create                                               |   6.6 M | 0.16 µs |
+| `stlx`                   | recompute on signal.set                              | 501.5 k |  2.1 µs |
+| `stringBooleanAttribute` | create                                               |   4.8 M | 0.22 µs |
+| `stringBooleanAttribute` | recompute on signal.set                              | 510.6 k |  2.0 µs |
+| `StyleTemplate`          | parse a new style template                           |   9.7 k |  114 µs |
+| `StyleTemplate`          | mount and unmount a styled element                   |  24.1 k |   50 µs |
 
 `ops/s` is the mean throughput and `mean` the mean latency per operation: reactive updates stay in the microsecond range, template strings parse once then render from the cache, and `$for` reorders a 100-item list without recreating its entries.
 

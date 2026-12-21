@@ -1,11 +1,11 @@
 import { signal } from '@xstd/signal';
 import { describe, expect, test } from 'vitest';
-import { booleanAttribute } from './boolean-attribute.ts';
+import { stringBooleanAttribute } from './string-boolean-attribute.ts';
 
-describe('booleanAttribute', () => {
+describe('stringBooleanAttribute', () => {
   test('Maps true to "true" and false to "false"', () => {
     const input = signal(true);
-    const output = booleanAttribute(input);
+    const output = stringBooleanAttribute(input);
 
     expect(output()).toBe('true');
 

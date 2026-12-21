@@ -102,4 +102,41 @@ describe('generateUnresolvedDOMTemplateFromElement', () => {
     expect(nestedTemplate.content.textContent).toBe('hello');
     expect(nestedTemplate.childNodes.length).toBe(0);
   });
+
+  test('Generates a template reproducing the namespaced attributes', () => {
+    const text: Element = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+
+    const node: Node = generateUnresolvedDOMTemplateFromElement(text)(new Map());
+
+    expect((node as Element).getAttributeNS('http://www.w3.org/XML/1998/namespace', 'space')).toBe(
+      'preserve',
+    );
+    expect((node as Element).getAttribute('xml:space')).toBe('preserve');
+  });
+
+  test('Generates a template with a reactive namespaced attribute value', () => {
+    const value = signal('preserve');
+
+    const text: Element = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttributeNS(
+      'http://www.w3.org/XML/1998/namespace',
+      'xml:space',
+      generatePlaceholderOfDynamicTemplateStringPartId(0),
+    );
+
+    const node: Node = generateUnresolvedDOMTemplateFromElement(text)(
+      new Map<number, unknown>([[0, value]]),
+    );
+
+    expect((node as Element).getAttributeNS('http://www.w3.org/XML/1998/namespace', 'space')).toBe(
+      'preserve',
+    );
+
+    value.set('default');
+
+    expect((node as Element).getAttributeNS('http://www.w3.org/XML/1998/namespace', 'space')).toBe(
+      'default',
+    );
+  });
 });

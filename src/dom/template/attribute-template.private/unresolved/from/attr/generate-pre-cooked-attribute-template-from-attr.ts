@@ -3,8 +3,7 @@ import { computed, isSignal, type Signal } from '@xstd/signal';
 import { weakEffect } from '../../../../../../libs/weak/weak-effect/weak-effect.ts';
 
 import { isElementReferenceHook } from '../../../../../reference-hook/element/is-element-reference-hook/is-element-reference-hook.ts';
-import { removeAttribute } from '../../../../../virtual/element/methods/attribute/remove-attribute/remove-attribute.ts';
-import { setAttribute } from '../../../../../virtual/element/methods/attribute/set-attribute/set-attribute.ts';
+import { setAttributeNS } from '../../../../../virtual/element/methods/attribute/set-attribute-ns/set-attribute-ns.ts';
 
 import { throwUnsupportedTemplateValueType } from '../../../../from/parsers.private/error/throw-unsupported-template-value-type.ts';
 import {
@@ -37,6 +36,7 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
   }
 
   const attributeName: string = attr.name;
+  const attributeNamespace: string | null = attr.namespaceURI;
 
   const { staticParts, ids }: ExtractedStaticAndDynamicPartsOfTemplateString =
     extractStaticAndDynamicPartsOfTemplateString(attr.value);
@@ -94,7 +94,7 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
     // => is static attribute
     const value: string = attr.value;
     return (_variables: DynamicTemplateStringPartIdToValueMap, element: Element): void => {
-      setAttribute(element, attributeName, value);
+      setAttributeNS(element, attributeNamespace, attributeName, value);
     };
   } else if (attributeName.startsWith('on')) {
     // => is event listener
@@ -129,11 +129,16 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
         if (value === null || value === undefined || value === false) {
           // => no attribute
         } else {
-          setAttribute(element, attributeName, value === true ? '' : String(value));
+          setAttributeNS(
+            element,
+            attributeNamespace,
+            attributeName,
+            value === true ? '' : String(value),
+          );
         }
       } else if (isSignal<PrimitiveValue>(value)) {
         weakEffect((element: Element): void => {
-          setAttributeValue(element, attributeName, value());
+          setAttributeValue(element, attributeNamespace, attributeName, value());
         }, element);
       } else {
         throwUnsupportedTemplateValueType(value);
@@ -165,7 +170,7 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
 
       if (resolvedStaticParts.length === 1) {
         // => is static attribute
-        setAttribute(element, attributeName, resolvedStaticParts[0]);
+        setAttributeNS(element, attributeNamespace, attributeName, resolvedStaticParts[0]);
       } else {
         // => is IMPURE template attribute
         const value: Signal<string> = computed((): string => {
@@ -177,7 +182,7 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
         });
 
         weakEffect((element: Element): void => {
-          setAttribute(element, attributeName, value());
+          setAttributeNS(element, attributeNamespace, attributeName, value());
         }, element);
       }
     };
@@ -186,11 +191,16 @@ export function generatePreCookedAttributeTemplateFromAttr(attr: Attr): PreCooke
 
 /* INTERNAL */
 
-function setAttributeValue(node: Element, name: string, value: PrimitiveValue): void {
+function setAttributeValue(
+  node: Element,
+  namespace: string | null,
+  name: string,
+  value: PrimitiveValue,
+): void {
   if (value === null || value === undefined || value === false) {
-    removeAttribute(node, name);
+    setAttributeNS(node, namespace, name, null);
   } else {
-    setAttribute(node, name, value === true ? '' : String(value));
+    setAttributeNS(node, namespace, name, value === true ? '' : String(value));
   }
 }
 

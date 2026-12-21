@@ -76,43 +76,92 @@ export function $switch<GValue>(
   );
 
   let currentTemplate: DOMTemplate | undefined;
+  let stopRenderedScope: UndoFunction | undefined;
+  let cancelPendingScopeStop: UndoFunction | undefined;
+
+  // stable cleanup, invoked by the effect before each re-run and when it stops for
+  // good: it schedules the stop of the currently rendered scope in a microtask, so
+  // that the next run may cancel it when it keeps the rendered template
+  const scheduleRenderedScopeStop: UndoFunction = (): void => {
+    cancelPendingScopeStop?.();
+
+    const renderedScope: UndoFunction | undefined = stopRenderedScope;
+
+    if (renderedScope !== undefined) {
+      cancelPendingScopeStop = scheduleScopeStop(renderedScope);
+    }
+  };
 
   weakEffect((container: Fragment): UndoFunction => {
     const _value: GValue = value();
 
     return batchUntracked((): UndoFunction => {
-      return effectScope((): void => {
-        let nextTemplate: DOMTemplate | undefined;
+      // a new run starts: any scope stop scheduled by this run's cleanup is cancelled
+      cancelPendingScopeStop?.();
+      cancelPendingScopeStop = undefined;
 
-        switchCasesLoop: for (const switchCase of _switchCases) {
-          const lastIndex: number = switchCase.length - 1;
-          const template: DOMTemplate = switchCase[lastIndex] as DOMTemplate;
-          for (let i: number = 0; i < lastIndex; i++) {
-            if (_value === switchCase[i]) {
-              nextTemplate = template;
-              break switchCasesLoop;
-            }
+      let nextTemplate: DOMTemplate | undefined;
+
+      switchCasesLoop: for (const switchCase of _switchCases) {
+        const lastIndex: number = switchCase.length - 1;
+        const template: DOMTemplate = switchCase[lastIndex] as DOMTemplate;
+        for (let i: number = 0; i < lastIndex; i++) {
+          if (_value === switchCase[i]) {
+            nextTemplate = template;
+            break switchCasesLoop;
           }
         }
+      }
 
-        if (nextTemplate === undefined) {
-          nextTemplate = defaultCase;
+      if (nextTemplate === undefined) {
+        nextTemplate = defaultCase;
+      }
+
+      if (currentTemplate !== nextTemplate) {
+        // the selected template changes: dispose the previous render's scope, remove
+        // the previous children, and render the new template into a fresh scope
+        stopRenderedScope?.();
+        stopRenderedScope = undefined;
+
+        if (currentTemplate !== undefined) {
+          removeChildren(container);
         }
 
-        if (currentTemplate !== nextTemplate) {
-          if (currentTemplate !== undefined) {
-            removeChildren(container);
-          }
-
-          if (nextTemplate !== undefined) {
+        if (nextTemplate !== undefined) {
+          stopRenderedScope = effectScope((): void => {
             appendChild(container, nextTemplate());
-          }
-
-          currentTemplate = nextTemplate;
+          });
         }
-      });
+
+        currentTemplate = nextTemplate;
+      }
+      // else: the same template is kept, its scope stays alive with its reactive bindings
+
+      return scheduleRenderedScopeStop;
     });
   }, container);
 
   return container;
+}
+
+/**
+ * Schedules the stop of a rendered template's scope in a microtask: the effect invokes
+ * its cleanup both before the next re-run and when it stops for good, so the stop is
+ * deferred until it is known whether a new run keeps the rendered template.
+ *
+ * @param stop The undo function of the rendered template's scope.
+ * @returns A function cancelling the scheduled stop.
+ */
+function scheduleScopeStop(stop: UndoFunction): UndoFunction {
+  let cancelled: boolean = false;
+
+  queueMicrotask((): void => {
+    if (!cancelled) {
+      stop();
+    }
+  });
+
+  return (): void => {
+    cancelled = true;
+  };
 }

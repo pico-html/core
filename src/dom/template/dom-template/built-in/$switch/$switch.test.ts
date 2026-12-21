@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Fragment } from '../../../../virtual/fragment/fragment.ts';
 import { getFirstChild } from '../../../../virtual/node/node/properties/first-child/first-child.ts';
 import { getNextSibling } from '../../../../virtual/node/node/properties/next-sibling/next-sibling.ts';
+import { html } from '../../../from/html/html.ts';
 import { $switch, type PicoSwitchCase } from './$switch.ts';
 
 async function forceGC(): Promise<void> {
@@ -132,6 +133,23 @@ describe('$switch', () => {
     value.set('a');
 
     expect(listChildNodes(container)).toEqual([node]);
+  });
+
+  test('Keeps the rendered template reactive when the value changes within the same case', () => {
+    const message = signal('one');
+    const value = signal('a');
+
+    const container: Fragment = $switch(value, [
+      ['a', 'b', (): Node => html`<div>${message}</div>`],
+    ]);
+
+    expect((listChildNodes(container)[0] as Element).textContent).toBe('one');
+
+    value.set('b');
+
+    message.set('two');
+
+    expect((listChildNodes(container)[0] as Element).textContent).toBe('two');
   });
 
   test('Renders the default case when no case matches', () => {

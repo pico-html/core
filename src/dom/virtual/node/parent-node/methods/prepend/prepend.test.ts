@@ -59,4 +59,33 @@ describe('prepend', () => {
     expect(firstChild).toBeInstanceOf(Text);
     expect(getParentNode(firstChild as Text)).toBe(parent);
   });
+
+  test('Keeps the first child at its position when it is part of the inserted nodes', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const x: Text = new Text('x');
+
+    prepend(parent, [a, x]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(x);
+    expect(getNextSibling(x)).toBe(b);
+    expect(parent.outerHTML).toBe('<div>axb</div>');
+  });
+
+  test('Rebuilds the included children in the provided order before the others', () => {
+    const parent: HTMLDivElement = document.createElement('div');
+    const a: Text = appendChild(parent, new Text('a'));
+    const b: Text = appendChild(parent, new Text('b'));
+    const x: Text = new Text('x');
+
+    prepend(parent, [a, b, x]);
+
+    expect(getFirstChild(parent)).toBe(a);
+    expect(getNextSibling(a)).toBe(b);
+    expect(getNextSibling(b)).toBe(x);
+    expect(getLastChild(parent)).toBe(x);
+    expect(parent.outerHTML).toBe('<div>abx</div>');
+  });
 });

@@ -56,6 +56,49 @@ export function replaceChild<GNode extends Node>(
     const resolvedChildNodes: readonly Node[] = resolveAsChildNodes(child, []);
     const resolvedNodeChildNodes: readonly Node[] = resolveAsChildNodes(node, []);
 
+    // MUTATE THE DOM
+
+    // mutating the native DOM before updating the internal state ensures that a
+    // native rejection (ex: an unallowed hierarchy) leaves both trees unchanged
+
+    // convert <parentNode> as a _resolved_ ParentNode
+    const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
+
+    if (resolvedParentNode !== null) {
+      // insert the _resolved_ Nodes belonging to <node> where <child> was, before
+      // removing the ones of <child>: the native DOM validates the replacement at
+      // the insertion, before mutating anything
+      if (resolvedNodeChildNodes.length > 0) {
+        // get the _resolved_ Node relative to the child's next sibling
+        const resolvedReferenceNode: Node | null = resolveAsReferenceNode(
+          parentNode,
+          childNextSibling,
+        );
+
+        // the _resolved_ Nodes of <node> take the place of the ones of <child>, so
+        // the first one of them is the anchor when it exists, else the node after <child>
+        const anchor: Node | null = resolvedChildNodes[0] ?? resolvedReferenceNode;
+
+        // if the last's node next sibling is already at its final position, we may skip the insertion
+        const last: Node = resolvedNodeChildNodes[resolvedNodeChildNodes.length - 1];
+        const isAlreadyInFinalNativePosition: boolean =
+          last.parentNode === resolvedParentNode &&
+          (last.nextSibling === anchor ||
+            (anchor !== resolvedReferenceNode && last.nextSibling === resolvedReferenceNode));
+
+        if (!isAlreadyInFinalNativePosition) {
+          for (let i: number = 0; i < resolvedNodeChildNodes.length; i++) {
+            resolvedParentNode.insertBefore(resolvedNodeChildNodes[i], anchor);
+          }
+        }
+      }
+
+      // remove the _resolved_ Nodes belonging to <child>
+      for (let i: number = 0; i < resolvedChildNodes.length; i++) {
+        resolvedParentNode.removeChild(resolvedChildNodes[i]);
+      }
+    }
+
     // UPDATE THE INTERNAL STATE
 
     // remove <child> from <parentNode>'s children
@@ -162,35 +205,6 @@ export function replaceChild<GNode extends Node>(
         }
 
         setParentNode(node, parentNode as ParentNode);
-      }
-    }
-
-    // MUTATE THE DOM
-
-    // convert <parentNode> as a _resolved_ ParentNode
-    const resolvedParentNode: ParentNode | null = resolveAsParentNode(parentNode);
-
-    if (resolvedParentNode !== null) {
-      // remove the _resolved_ Nodes belonging to <child>
-      for (let i: number = 0; i < resolvedChildNodes.length; i++) {
-        resolvedParentNode.removeChild(resolvedChildNodes[i]);
-      }
-
-      // insert the _resolved_ Nodes belonging to <node> where <child> was
-      if (resolvedNodeChildNodes.length > 0) {
-        // get the _resolved_ Node relative to the child's next sibling
-        const resolvedReferenceNode: Node | null = resolveAsReferenceNode(
-          parentNode,
-          childNextSibling,
-        );
-
-        // if the last's node next sibling is the reference node, we may skip the insertion
-        const last: Node = resolvedNodeChildNodes[resolvedNodeChildNodes.length - 1];
-        if (last.parentNode !== resolvedParentNode || last.nextSibling !== resolvedReferenceNode) {
-          for (let i: number = 0; i < resolvedNodeChildNodes.length; i++) {
-            resolvedParentNode.insertBefore(resolvedNodeChildNodes[i], resolvedReferenceNode);
-          }
-        }
       }
     }
 

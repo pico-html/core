@@ -335,5 +335,22 @@ describe('replaceChild', () => {
       // <child> remains attached
       expect(parent.firstChild).toBe(child);
     });
+
+    test('Leaves the trees unchanged when the native DOM rejects the replacement', () => {
+      const html = document.documentElement;
+      const node = new Text('x');
+
+      expect((): void => {
+        replaceChild(document, node, html);
+      }).toThrow();
+
+      // <html> remains attached to the document in both trees
+      expect(document.documentElement).toBe(html);
+      expect(getParentNode(html)).toBe(document);
+
+      // <node> remains detached in both trees
+      expect(node.parentNode).toBe(null);
+      expect(getParentNode(node)).toBe(null);
+    });
   });
 });

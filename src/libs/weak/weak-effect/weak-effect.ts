@@ -34,9 +34,12 @@ export function weakEffect<GCapturedArguments extends readonly WeakKey[]>(
 
     if (capturedArguments === undefined) {
       if (stopEffect === undefined) {
+        // the effect is still being created: defer the stop to the creation site
         effectStopped = true;
       } else {
-        stopEffect();
+        // the stop is deferred outside the effect function: @xstd/signal (>= 1.2.3) rejects
+        // stopping an effect from within its own function; no-op if already stopped meanwhile
+        queueMicrotask(stopEffect);
       }
     } else {
       return Reflect.apply(fnc, undefined, capturedArguments);
